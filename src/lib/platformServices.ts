@@ -16,9 +16,6 @@ export const SERVICE_ORIGIN = ['https://', SERVICE_HOST].join('');
 /** Base de génération et de livraison des images. */
 export const IMAGE_ENDPOINT = ['https://', SERVICE_HOST, '/api/search-image'].join('');
 
-/** Adresse de réception des inscriptions à la lettre d'information. */
-export const NEWSLETTER_FORM_URL = ['https://', SERVICE_HOST, '/api/form/dbo1dnr3fiqeoc7hdtug'].join('');
-
 /** Adresse de réception des propositions de partenariat. */
 export const PARTNER_FORM_URL = ['https://', SERVICE_HOST, '/api/form/dbp51qjjlgdergte9jh0'].join('');
 

@@ -1,4 +1,5 @@
-import { supabase, ARTICLES_BUCKET } from '@/lib/supabaseClient';
+import { resolveR2ImageUrl, uploadImageToR2 } from '@/lib/r2Storage';
+import { requestApi } from '@/lib/apiClient';
 
 export type AboutBlockKind = 'stat' | 'timeline' | 'value' | 'team' | 'mission' | 'funding';
 
@@ -262,28 +263,21 @@ export const aboutImageUrl = async (image: {
   image_url?: string | null;
 }): Promise<string> => {
   if (image.image_path) {
-    const { data } = await supabase.storage
-      .from(ARTICLES_BUCKET)
-      .createSignedUrl(image.image_path, 60 * 60 * 24 * 7);
-    if (data?.signedUrl) return data.signedUrl;
+    const r2Url = resolveR2ImageUrl(image.image_path);
+    if (r2Url) return r2Url;
+    return image.image_url?.trim() ? image.image_url.trim() : '';
   }
   return image.image_url?.trim() ? image.image_url.trim() : '';
 };
 
 export async function fetchAboutPage(): Promise<AboutPageRow | null> {
-  const { data, error } = await supabase.from('about_page').select('*').eq('id', 1).maybeSingle();
-  if (error) throw new Error(error.message);
-  return (data as AboutPageRow) ?? null;
+  const { page } = await requestApi<{ page: AboutPageRow | null; blocks: AboutBlock[] }>('/api/about');
+  return page;
 }
 
 export async function fetchAboutBlocks(): Promise<AboutBlock[]> {
-  const { data, error } = await supabase
-    .from('about_blocks')
-    .select('*')
-    .order('kind', { ascending: true })
-    .order('sort_order', { ascending: true });
-  if (error) throw new Error(error.message);
-  return (data ?? []) as AboutBlock[];
+  const { blocks } = await requestApi<{ page: AboutPageRow | null; blocks: AboutBlock[] }>('/api/about');
+  return blocks;
 }
 
 export async function fetchAboutContent(): Promise<{
@@ -291,8 +285,7 @@ export async function fetchAboutContent(): Promise<{
   blocks: AboutBlock[];
 }> {
   try {
-    const [page, blocks] = await Promise.all([fetchAboutPage(), fetchAboutBlocks()]);
-    return { page, blocks };
+    return await requestApi<{ page: AboutPageRow | null; blocks: AboutBlock[] }>('/api/about');
   } catch {
     return { page: null, blocks: [] };
   }
@@ -315,22 +308,12 @@ const cleanBlock = (draft: AboutBlockDraft) => ({
 
 export async function saveAboutBlocks(blocks: AboutBlockDraft[]): Promise<void> {
   if (blocks.length === 0) return;
-
-  const updates = blocks.filter((block) => Boolean(block.id));
-  const inserts = blocks.filter((block) => !block.id);
-
-  for (const block of updates) {
-    const { error } = await supabase
-      .from('about_blocks')
-      .update(cleanBlock(block))
-      .eq('id', block.id as string);
-    if (error) throw new Error(error.message);
-  }
-
-  if (inserts.length > 0) {
-    const { error } = await supabase.from('about_blocks').insert(inserts.map(cleanBlock));
-    if (error) throw new Error(error.message);
-  }
+  const payload = blocks.map((block) => ({ id: block.id, ...cleanBlock(block) }));
+  await requestApi<{ success: boolean }>('/api/about/blocks', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ blocks: payload }),
+  });
 }
 
 export const aboutPageSupportsContact = (row: unknown): boolean =>
@@ -360,39 +343,27 @@ export async function saveAboutPage(
     payload[key] = text ? text : key.endsWith('_fr') ? '' : null;
   });
 
-  const { error } = await supabase.from('about_page').upsert(payload, { onConflict: 'id' });
-  if (error) throw new Error(error.message);
+  await requestApi<{ success: boolean }>('/api/about/page', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function deleteAboutBlocks(ids: string[]): Promise<void> {
   if (ids.length === 0) return;
-  const { error } = await supabase.from('about_blocks').delete().in('id', ids);
-  if (error) throw new Error(error.message);
+  await requestApi<{ success: boolean }>('/api/about/blocks', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids }),
+  });
 }
 
 export async function uploadAboutImage(
   file: File,
   folder: 'header' | 'team' | 'donate',
 ): Promise<string> {
-  const rawName = file.name.toLowerCase();
-  const extension = rawName.includes('.') ? rawName.split('.').pop() ?? 'jpg' : 'jpg';
-  const base =
-    rawName
-      .replace(/\.[^.]+$/, '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 40) || 'photo';
-  const safeExtension = extension.replace(/[^a-z0-9]/g, '') || 'jpg';
-  const path = `about/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${base}.${safeExtension}`;
-
-  const { error } = await supabase.storage
-    .from(ARTICLES_BUCKET)
-    .upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
-
-  if (error) throw new Error(error.message);
-  return path;
+  return uploadImageToR2(file, `about/${folder}`);
 }
 
 export interface AboutContent {

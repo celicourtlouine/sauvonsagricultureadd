@@ -1,33 +1,21 @@
-// src/pages/AdminLogin.tsx
 import { useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { signInWithD1, getD1EditorSession } from '@/lib/d1Auth';
 
 export function AdminLogin() {
-  const [email, setEmail] = useState('savem8333@gmail.com');
-  const [password, setPassword] = useState('Admin123456!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   const handleLogin = async () => {
-    // 1. Se connecter
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      console.error('Erreur login:', error);
-      return;
-    }
-
-    // 2. Vérifier le rôle admin
-    const userId = data.user?.id;
-    const { data: roles } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId);
-
-    console.log('✅ Connecté en tant que:', roles);
-    if (roles?.some(r => r.role === 'admin')) {
-      console.log('✅ Admin detected!');
+    setError('');
+    try {
+      await signInWithD1(email, password);
+      const { profile } = await getD1EditorSession();
+      if (profile?.role !== 'chef' || profile.status !== 'approved') {
+        setError('Accès chef de rédaction requis.');
+      }
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : 'Connexion impossible.');
     }
   };
 
@@ -36,6 +24,7 @@ export function AdminLogin() {
       <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" />
       <input value={password} onChange={e => setPassword(e.target.value)} type="password" placeholder="Password" />
       <button onClick={handleLogin}>Connexion Admin</button>
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 }

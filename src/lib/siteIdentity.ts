@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabaseClient';
+import { requestApi } from '@/lib/apiClient';
 
 /**
  * Accroche affichée sous le logo du site.
@@ -71,13 +71,8 @@ export async function loadSiteIdentity(force = false): Promise<SiteIdentity> {
 
   const request = (async () => {
     try {
-      const { data, error } = await supabase
-        .from('about_page')
-        .select('tagline_fr, tagline_en')
-        .eq('id', 1)
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-      const value = normalize((data as TaglineRow | null) ?? null);
+      const { page } = await requestApi<{ page: TaglineRow | null }>('/api/about');
+      const value = normalize(page);
       emit(value);
       return value;
     } catch {
@@ -100,22 +95,14 @@ export async function saveSiteIdentity(next: SiteIdentity): Promise<void> {
     throw new Error('L’accroche en français ne peut pas être vide.');
   }
 
-  const { data, error } = await supabase
-    .from('about_page')
-    .update({
+  await requestApi<{ success: boolean }>('/api/about/page', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
       tagline_fr: taglineFr.slice(0, TAGLINE_MAX),
       tagline_en: taglineEn ? taglineEn.slice(0, TAGLINE_MAX) : null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', 1)
-    .select('id');
-
-  if (error) throw new Error(error.message);
-  if (!data || data.length === 0) {
-    throw new Error(
-      'Enregistrement refusé : seul un compte rédacteur validé peut modifier l’accroche du site.',
-    );
-  }
+    }),
+  });
 
   emit(normalize({ tagline_fr: taglineFr, tagline_en: taglineEn || null }));
 }

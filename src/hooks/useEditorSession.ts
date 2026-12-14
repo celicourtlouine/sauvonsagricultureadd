@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabaseClient';
+import {
+  getD1EditorSession,
+  signInWithD1,
+  signOutFromD1,
+  subscribeToD1AuthChanges,
+  type D1Session,
+} from '@/lib/d1Auth';
 
 export type EditorRole = 'redacteur' | 'chef';
 export type EditorStatus = 'pending' | 'approved' | 'blocked';
@@ -13,94 +18,47 @@ export interface EditorProfile {
   status: EditorStatus;
 }
 
-const loadProfile = async (
-  userId: string,
-  email: string,
-  fallbackName: string,
-): Promise<EditorProfile | null> => {
-  const { data } = await supabase
-    .from('editor_profiles')
-    .select('*')
-    .eq('user_id', userId)
-    .maybeSingle();
-
-  if (data) return data as EditorProfile;
-
-  const { data: created } = await supabase
-    .from('editor_profiles')
-    .insert({
-      user_id: userId,
-      email,
-      full_name: fallbackName,
-      role: 'redacteur',
-      status: 'pending',
-    })
-    .select('*')
-    .single();
-
-  return (created as EditorProfile) ?? null;
-};
-
 export function useEditorSession() {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<D1Session | null>(null);
   const [profile, setProfile] = useState<EditorProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
 
-    const bootstrap = async () => {
+    const refresh = async () => {
       try {
-        const { data } = await supabase.auth.getSession();
+        const next = await getD1EditorSession();
         if (!active) return;
-        setSession(data.session);
-        setLoading(false);
-        if (data.session?.user) {
-          const meta = data.session.user.user_metadata as { full_name?: string } | null;
-          void loadProfile(
-            data.session.user.id,
-            data.session.user.email ?? '',
-            meta?.full_name ?? '',
-          ).then((next) => {
-            if (active) setProfile(next);
-          });
-        }
+        setSession(next.session);
+        setProfile(next.profile);
       } catch {
+        if (!active) return;
+        setSession(null);
+        setProfile(null);
+      } finally {
         if (active) setLoading(false);
       }
     };
 
-    void bootstrap();
-
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      if (nextSession?.user) {
-        const meta = nextSession.user.user_metadata as { full_name?: string } | null;
-        void loadProfile(
-          nextSession.user.id,
-          nextSession.user.email ?? '',
-          meta?.full_name ?? '',
-        ).then((next) => {
-          if (active) setProfile(next);
-        });
-      } else {
-        setProfile(null);
-      }
-    });
+    void refresh();
+    const unsubscribe = subscribeToD1AuthChanges(() => void refresh());
 
     return () => {
       active = false;
-      subscription.subscription.unsubscribe();
+      unsubscribe();
     };
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    await signInWithD1(email, password);
+    const next = await getD1EditorSession();
+    setSession(next.session);
+    setProfile(next.profile);
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    await signOutFromD1();
     setProfile(null);
     setSession(null);
   }, []);

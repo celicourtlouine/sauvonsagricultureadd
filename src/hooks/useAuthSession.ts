@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabaseClient';
+import {
+  getD1Session,
+  subscribeToD1AuthChanges,
+  type D1Session,
+} from '@/lib/d1Auth';
 
 /**
  * Lightweight read-only session hook.
@@ -8,17 +11,16 @@ import { supabase } from '@/lib/supabaseClient';
  * so it is safe to use in shared layout components such as the footer.
  */
 export default function useAuthSession() {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<D1Session | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
 
-    const bootstrap = async () => {
+    const refresh = async () => {
       try {
-        const { data } = await supabase.auth.getSession();
-        if (!active) return;
-        setSession(data.session);
+        const nextSession = await getD1Session();
+        if (active) setSession(nextSession);
       } catch {
         if (active) setSession(null);
       } finally {
@@ -26,16 +28,12 @@ export default function useAuthSession() {
       }
     };
 
-    void bootstrap();
-
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      setLoading(false);
-    });
+    void refresh();
+    const unsubscribe = subscribeToD1AuthChanges(() => void refresh());
 
     return () => {
       active = false;
-      data.subscription.unsubscribe();
+      unsubscribe();
     };
   }, []);
 

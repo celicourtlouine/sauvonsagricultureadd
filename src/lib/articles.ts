@@ -1,6 +1,7 @@
-import { supabase, ARTICLES_BUCKET } from '@/lib/supabaseClient';
 import type { GalleryPhoto, SectionArticle } from '@/types/section';
 import { platformImage } from '@/lib/platformServices';
+import { requestApi } from '@/lib/apiClient';
+import { resolveR2ImageUrl, uploadImageToR2 } from '@/lib/r2Storage';
 
 export type ArticleSection =
   | 'economie'
@@ -134,10 +135,8 @@ export const articleImageUrl = async (article: {
   image_url?: string | null;
 }): Promise<string> => {
   if (article.image_path) {
-    const { data } = await supabase.storage
-      .from(ARTICLES_BUCKET)
-      .createSignedUrl(article.image_path, 60 * 60 * 24 * 7);
-    if (data?.signedUrl) return data.signedUrl;
+    const r2Url = resolveR2ImageUrl(article.image_path);
+    if (r2Url) return r2Url;
   }
   if (article.image_url && article.image_url.trim()) return article.image_url.trim();
   return FALLBACK_IMAGE;
@@ -202,21 +201,11 @@ export async function searchPublishedArticles(
   if (safe.length < 2) return [];
 
   try {
-    const pattern = `%${safe}%`;
-    const { data, error } = await supabase
-      .from('articles')
-      .select('*')
-      .eq('status', 'published')
-      .or(
-        `title_fr.ilike.${pattern},title_en.ilike.${pattern},excerpt_fr.ilike.${pattern},excerpt_en.ilike.${pattern},author.ilike.${pattern}`,
-      )
-      .order('published_at', { ascending: false })
-      .limit(limit);
-
-    if (error || !data) return [];
+    const params = new URLSearchParams({ search: safe, limit: String(limit) });
+    const { data } = await requestApi<{ data: DbArticle[] }>(`/api/articles?${params}`);
 
     return await Promise.all(
-      (data as DbArticle[]).map(async (row) => ({
+      data.map(async (row) => ({
         slug: row.slug,
         section: row.section,
         sectionLabel: SECTION_LABEL[row.section]?.[lang] ?? row.section,
@@ -235,18 +224,10 @@ export async function searchPublishedArticles(
 
 export async function fetchPublishedArticles(section?: ArticleSection): Promise<SectionArticle[]> {
   try {
-    let query = supabase
-      .from('articles')
-      .select('*')
-      .eq('status', 'published')
-      .order('published_at', { ascending: false })
-      .limit(80);
-
-    if (section) query = query.eq('section', section);
-
-    const { data, error } = await query;
-    if (error || !data) return [];
-    return await hydrate(data as DbArticle[]);
+    const params = new URLSearchParams({ limit: '80' });
+    if (section) params.set('section', section);
+    const { data } = await requestApi<{ data: DbArticle[] }>(`/api/articles?${params}`);
+    return await hydrate(data);
   } catch {
     return [];
   }
@@ -254,15 +235,10 @@ export async function fetchPublishedArticles(section?: ArticleSection): Promise<
 
 export async function fetchPublishedArticleBySlug(slug: string): Promise<SectionArticle | null> {
   try {
-    const { data, error } = await supabase
-      .from('articles')
-      .select('*')
-      .eq('slug', slug)
-      .eq('status', 'published')
-      .maybeSingle();
-
-    if (error || !data) return null;
-    const row = data as DbArticle;
+    const params = new URLSearchParams({ slug, limit: '1' });
+    const { data } = await requestApi<{ data: DbArticle[] }>(`/api/articles?${params}`);
+    const row = data[0];
+    if (!row) return null;
     const [image, gallery] = await Promise.all([articleImageUrl(row), hydrateGallery(row.gallery)]);
     return toSectionArticle(row, image, gallery);
   } catch {
@@ -270,39 +246,20 @@ export async function fetchPublishedArticleBySlug(slug: string): Promise<Section
   }
 }
 
-export async function fetchEditorArticles(userId: string, isChief: boolean): Promise<DbArticle[]> {
-  let query = supabase.from('articles').select('*').order('updated_at', { ascending: false });
-  if (!isChief) query = query.eq('author_id', userId);
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
-  return (data ?? []) as DbArticle[];
+export async function fetchEditorArticles(_userId: string, _isChief: boolean): Promise<DbArticle[]> {
+  const { data } = await requestApi<{ data: DbArticle[] }>('/api/articles?editor=true');
+  return data;
 }
 
 export async function fetchArticleById(id: string): Promise<DbArticle | null> {
-  const { data, error } = await supabase.from('articles').select('*').eq('id', id).maybeSingle();
-  if (error) throw new Error(error.message);
-  return (data as DbArticle) ?? null;
+  const { data } = await requestApi<{ data: DbArticle | null }>(
+    `/api/articles/${encodeURIComponent(id)}`,
+  );
+  return data;
 }
 
 export const uploadArticleImage = async (file: File, folder: 'covers' | 'gallery'): Promise<string> => {
-  const rawName = file.name.toLowerCase();
-  const extension = rawName.includes('.') ? rawName.split('.').pop() ?? 'jpg' : 'jpg';
-  const base = rawName
-    .replace(/\.[^.]+$/, '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40) || 'photo';
-  const safeExtension = extension.replace(/[^a-z0-9]/g, '') || 'jpg';
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${base}.${safeExtension}`;
-
-  const { error } = await supabase.storage
-    .from(ARTICLES_BUCKET)
-    .upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
-
-  if (error) throw new Error(error.message);
-  return path;
+  return uploadImageToR2(file, `articles/${folder}`);
 };
 
 export const uploadArticleCover = (file: File): Promise<string> =>
@@ -314,7 +271,7 @@ export const uploadGalleryImage = (file: File): Promise<string> =>
 export async function saveArticle(
   draft: ArticleDraft,
   articleId?: string,
-  authorId?: string,
+  _authorId?: string,
 ): Promise<DbArticle> {
   const payload = {
     ...draft,
@@ -326,27 +283,19 @@ export async function saveArticle(
     updated_at: new Date().toISOString(),
   };
 
-  if (articleId) {
-    const { data, error } = await supabase
-      .from('articles')
-      .update(payload)
-      .eq('id', articleId)
-      .select('*')
-      .single();
-    if (error) throw new Error(error.message);
-    return data as DbArticle;
-  }
-
-  const { data, error } = await supabase
-    .from('articles')
-    .insert({ ...payload, author_id: authorId ?? null })
-    .select('*')
-    .single();
-  if (error) throw new Error(error.message);
-  return data as DbArticle;
+  const result = await requestApi<{ data: DbArticle }>(
+    articleId ? `/api/articles/${encodeURIComponent(articleId)}` : '/api/articles',
+    {
+      method: articleId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+  return result.data;
 }
 
 export async function deleteArticle(id: string): Promise<void> {
-  const { error } = await supabase.from('articles').delete().eq('id', id);
-  if (error) throw new Error(error.message);
+  await requestApi<{ success: boolean }>(`/api/articles/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
 }

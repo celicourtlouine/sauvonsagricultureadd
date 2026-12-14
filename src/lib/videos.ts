@@ -1,6 +1,6 @@
 import type { SyntheticEvent } from 'react';
-import { supabase } from '@/lib/supabaseClient';
 import type { LocalizedText } from '@/hooks/useLocale';
+import { requestApi } from '@/lib/apiClient';
 
 export type VideoStatus = 'draft' | 'published';
 
@@ -98,35 +98,35 @@ export interface YoutubeVideoInfo {
   thumbnail: string;
 }
 
-const readFunctionError = async (error: unknown): Promise<string> => {
-  try {
-    const context = (error as { context?: Response }).context;
-    if (context && typeof context.clone === 'function') {
-      const payload = (await context.clone().json()) as { error?: string };
-      if (payload?.error) return payload.error;
-    }
-  } catch {
-    return '';
-  }
-  return '';
-};
-
 export async function fetchYoutubeVideoInfo(input: string): Promise<YoutubeVideoInfo> {
   const youtubeId = extractYoutubeId(input);
   if (!youtubeId) throw new Error('Lien YouTube invalide.');
 
-  const { data, error } = await supabase.functions.invoke('youtube-video-info', {
-    body: { url: `https://www.youtube.com/watch?v=${youtubeId}` },
+  const response = await fetch('/api/youtube-video-info', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: `https://www.youtube.com/watch?v=${youtubeId}` }),
   });
+  let responseBody: unknown = null;
+  try {
+    responseBody = await response.json();
+  } catch {
+    if (response.ok) throw new Error('Réponse invalide du service YouTube.');
+  }
 
-  if (error) {
-    const message = await readFunctionError(error);
+  const body =
+    responseBody && typeof responseBody === 'object'
+      ? (responseBody as Partial<YoutubeVideoInfo> & { error?: unknown })
+      : null;
+  if (!response.ok) {
     throw new Error(
-      message || 'Impossible de récupérer les informations de cette vidéo sur YouTube.',
+      typeof body?.error === 'string'
+        ? body.error
+        : 'Impossible de récupérer les informations de cette vidéo sur YouTube.',
     );
   }
 
-  const payload = (data ?? null) as Partial<YoutubeVideoInfo> | null;
+  const payload = body;
   const title = (payload?.title ?? '').trim();
   if (!title) {
     throw new Error(
@@ -145,38 +145,29 @@ export async function fetchYoutubeVideoInfo(input: string): Promise<YoutubeVideo
 
 export async function fetchPublishedVideos(): Promise<DbVideo[]> {
   try {
-    const { data, error } = await supabase
-      .from('videos')
-      .select('*')
-      .eq('status', 'published')
-      .order('published_at', { ascending: false })
-      .limit(120);
-
-    if (error || !data) return [];
-    return data as DbVideo[];
+    const { data } = await requestApi<{ data: DbVideo[] }>('/api/videos');
+    return data;
   } catch {
     return [];
   }
 }
 
-export async function fetchEditorVideos(userId: string, isChief: boolean): Promise<DbVideo[]> {
-  let query = supabase.from('videos').select('*').order('updated_at', { ascending: false });
-  if (!isChief) query = query.eq('author_id', userId);
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
-  return (data ?? []) as DbVideo[];
+export async function fetchEditorVideos(_userId: string, _isChief: boolean): Promise<DbVideo[]> {
+  const { data } = await requestApi<{ data: DbVideo[] }>('/api/videos?editor=true');
+  return data;
 }
 
 export async function fetchVideoById(id: string): Promise<DbVideo | null> {
-  const { data, error } = await supabase.from('videos').select('*').eq('id', id).maybeSingle();
-  if (error) throw new Error(error.message);
-  return (data as DbVideo) ?? null;
+  const { data } = await requestApi<{ data: DbVideo | null }>(
+    `/api/videos/${encodeURIComponent(id)}`,
+  );
+  return data;
 }
 
 export async function saveVideo(
   draft: VideoDraft,
   videoId?: string,
-  authorId?: string,
+  _authorId?: string,
 ): Promise<DbVideo> {
   const day = toDateInputValue(draft.published_at) || toDateInputValue(new Date().toISOString());
   const publishedAt = new Date(`${day}T12:00:00.000Z`);
@@ -194,29 +185,21 @@ export async function saveVideo(
     updated_at: new Date().toISOString(),
   };
 
-  if (videoId) {
-    const { data, error } = await supabase
-      .from('videos')
-      .update(payload)
-      .eq('id', videoId)
-      .select('*')
-      .single();
-    if (error) throw new Error(error.message);
-    return data as DbVideo;
-  }
-
-  const { data, error } = await supabase
-    .from('videos')
-    .insert({ ...payload, author_id: authorId ?? null })
-    .select('*')
-    .single();
-  if (error) throw new Error(error.message);
-  return data as DbVideo;
+  const result = await requestApi<{ data: DbVideo }>(
+    videoId ? `/api/videos/${encodeURIComponent(videoId)}` : '/api/videos',
+    {
+      method: videoId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+  return result.data;
 }
 
 export async function deleteVideo(id: string): Promise<void> {
-  const { error } = await supabase.from('videos').delete().eq('id', id);
-  if (error) throw new Error(error.message);
+  await requestApi<{ success: boolean }>(`/api/videos/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
 }
 
 export interface VideoViewItem {

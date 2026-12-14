@@ -1,0 +1,24 @@
+import type { D1Database, PagesFunction } from '../_types';
+
+interface Env {
+  DB: D1Database;
+}
+
+export const onRequestGet: PagesFunction<Env> = async (context) => {
+  try {
+    const [pageResult, blocksResult] = await Promise.all([
+      context.env.DB.prepare('SELECT * FROM about_page WHERE id = 1').all(),
+      context.env.DB.prepare(
+        'SELECT * FROM about_blocks ORDER BY kind ASC, sort_order ASC',
+      ).all(),
+    ]);
+
+    return Response.json({
+      page: pageResult.results?.[0] ?? null,
+      blocks: blocksResult.results ?? [],
+    });
+  } catch (error) {
+    console.error('Échec de lecture du contenu À propos dans D1', error);
+    return Response.json({ error: 'Impossible de charger le contenu du site.' }, { status: 500 });
+  }
+};

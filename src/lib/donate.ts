@@ -1,5 +1,5 @@
 import { aboutImageUrl } from '@/lib/about';
-import { supabase } from '@/lib/supabaseClient';
+import { requestApi } from '@/lib/apiClient';
 
 export const DONATE_BLOCK_KIND = 'donate';
 
@@ -28,16 +28,21 @@ export interface DonateSlideView {
   captionEn: string;
 }
 
-const SLIDE_COLUMNS = 'id, sort_order, title_fr, title_en, image_path, image_url';
-
 export async function fetchDonateSlideRows(): Promise<DonateSlideRow[]> {
-  const { data, error } = await supabase
-    .from('about_blocks')
-    .select(SLIDE_COLUMNS)
-    .eq('kind', DONATE_BLOCK_KIND)
-    .order('sort_order', { ascending: true });
-  if (error) throw new Error(error.message);
-  return (data ?? []) as DonateSlideRow[];
+  const { blocks } = await requestApi<{
+    blocks: Array<DonateSlideRow & { kind: string }>;
+  }>('/api/about');
+  return blocks
+    .filter((block) => block.kind === DONATE_BLOCK_KIND)
+    .map(({ id, sort_order, title_fr, title_en, image_path, image_url }) => ({
+      id,
+      sort_order,
+      title_fr,
+      title_en,
+      image_path,
+      image_url,
+    }))
+    .sort((left, right) => left.sort_order - right.sort_order);
 }
 
 export const toDonateDraft = (row: DonateSlideRow): DonateSlideDraft => ({
@@ -94,23 +99,23 @@ export async function saveDonateSlides(
   removedIds: string[],
 ): Promise<void> {
   const usable = drafts.filter((draft) => Boolean(draft.image_path || draft.image_url.trim()));
-
-  for (let index = 0; index < usable.length; index += 1) {
-    const payload = cleanSlide(usable[index], index);
-    if (usable[index].id) {
-      const { error } = await supabase
-        .from('about_blocks')
-        .update(payload)
-        .eq('id', usable[index].id as string);
-      if (error) throw new Error(error.message);
-    } else {
-      const { error } = await supabase.from('about_blocks').insert(payload);
-      if (error) throw new Error(error.message);
-    }
+  const blocks = usable.map((draft, index) => ({
+    id: draft.id,
+    ...cleanSlide(draft, index),
+  }));
+  if (blocks.length > 0) {
+    await requestApi<{ success: boolean }>('/api/about/blocks', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ blocks }),
+    });
   }
 
   if (removedIds.length > 0) {
-    const { error } = await supabase.from('about_blocks').delete().in('id', removedIds);
-    if (error) throw new Error(error.message);
+    await requestApi<{ success: boolean }>('/api/about/blocks', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: removedIds }),
+    });
   }
 }

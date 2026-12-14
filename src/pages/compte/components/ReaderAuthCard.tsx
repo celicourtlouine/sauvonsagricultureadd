@@ -1,6 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabaseClient';
+import {
+  getD1Session,
+  registerWithD1,
+  signInWithD1,
+  signOutFromD1,
+  subscribeToD1AuthChanges,
+  type D1Session,
+} from '@/lib/d1Auth';
 import { subscribeToNewsletter } from '@/lib/newsletter';
 import { useLocale } from '@/hooks/useLocale';
 
@@ -20,7 +26,7 @@ export default function ReaderAuthCard() {
   const [notify, setNotify] = useState('');
   const [newsletterOptIn, setNewsletterOptIn] = useState(true);
   const [newsletterIssue, setNewsletterIssue] = useState('');
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<D1Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [rememberEmail, setRememberEmail] = useState(true);
 
@@ -35,9 +41,9 @@ export default function ReaderAuthCard() {
         /* stockage local indisponible */
       }
       try {
-        const { data } = await supabase.auth.getSession();
+        const nextSession = await getD1Session();
         if (!active) return;
-        setSession(data.session);
+        setSession(nextSession);
       } catch {
         if (active) setSession(null);
       } finally {
@@ -47,13 +53,13 @@ export default function ReaderAuthCard() {
 
     void bootstrap();
 
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+    const unsubscribe = subscribeToD1AuthChanges(() => {
+      void getD1Session().then(setSession).catch(() => setSession(null));
     });
 
     return () => {
       active = false;
-      data.subscription.unsubscribe();
+      unsubscribe();
     };
   }, []);
 
@@ -75,35 +81,6 @@ export default function ReaderAuthCard() {
     }
   };
 
-  const signInWithGoogle = async () => {
-    setError('');
-    setNotify('');
-    setBusy(true);
-    try {
-      const basePath = __BASE_PATH__.split('/').filter(Boolean).join('/');
-      const pathPrefix = basePath ? `/${basePath}` : '';
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}${pathPrefix}/compte`,
-          queryParams: { prompt: 'select_account' },
-        },
-      });
-      if (oauthError) {
-        const raw = (oauthError.message || '').toLowerCase();
-        const providerNotReady =
-          raw.includes('provider is not enabled') ||
-          raw.includes('unsupported provider') ||
-          raw.includes('validation failed');
-        setError(providerNotReady ? t('account.googleUnavailable') : t('account.googleFailed'));
-      }
-    } catch {
-      setError(t('account.googleFailed'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
@@ -118,7 +95,7 @@ export default function ReaderAuthCard() {
       setError(t('account.errEmail'));
       return;
     }
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(t('account.errPassword'));
       return;
     }
@@ -127,18 +104,11 @@ export default function ReaderAuthCard() {
     try {
       if (mode === 'signup') {
         const cleanEmail = email.trim();
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-          options: { data: { full_name: fullName.trim(), newsletter: newsletterOptIn } },
-        });
-        if (signUpError) {
-          const message = signUpError.message.toLowerCase();
-          if (message.includes('already') || message.includes('registered')) {
-            setError(t('account.errExists'));
-          } else {
-            setError(signUpError.message || t('account.errGeneric'));
-          }
+        try {
+          await registerWithD1(cleanEmail, password, fullName.trim());
+        } catch (caught) {
+          const message = caught instanceof Error ? caught.message : '';
+          setError(message === 'EMAIL_EXISTS' ? t('account.errExists') : message || t('account.errGeneric'));
           return;
         }
 
@@ -149,26 +119,20 @@ export default function ReaderAuthCard() {
           if (!result.ok) setNewsletterIssue(t('account.newsletterFailed'));
         }
 
-        if (!data.session) {
-          setNotify(subscribed ? t('account.checkEmailNewsletter') : t('account.checkEmail'));
-          setFullName('');
-          setEmail('');
-          setPassword('');
-          return;
-        }
         persistEmail(cleanEmail);
+        setPassword('');
         setNotify(subscribed ? t('account.signedNewsletter') : t('account.signedText'));
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (signInError) {
-          const message = signInError.message.toLowerCase();
+        try {
+          await signInWithD1(email.trim(), password);
+        } catch (caught) {
+          const message = caught instanceof Error ? caught.message : '';
           setError(
-            message.includes('invalid') || message.includes('credentials')
+            message === 'INVALID_CREDENTIALS'
               ? t('account.errInvalid')
-              : signInError.message || t('account.errGeneric'),
+              : message === 'TOO_MANY_ATTEMPTS'
+                ? 'Trop de tentatives. Réessayez dans quelques minutes.'
+                : message || t('account.errGeneric'),
           );
           return;
         }
@@ -186,9 +150,11 @@ export default function ReaderAuthCard() {
   const signOut = async () => {
     setBusy(true);
     try {
-      await supabase.auth.signOut();
+      await signOutFromD1();
       setNotify('');
       setMode('signup');
+    } catch {
+      setError(t('account.errGeneric'));
     } finally {
       setBusy(false);
     }
@@ -254,34 +220,7 @@ export default function ReaderAuthCard() {
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        disabled={busy}
-        className="mt-6 box-border flex w-full items-center justify-center gap-3 whitespace-nowrap rounded-full border border-background-300 bg-background-50 px-6 py-3 font-label text-[11px] font-extrabold uppercase tracking-[0.14em] text-foreground-900 hover:border-primary-600 hover:text-primary-700 cursor-pointer transition-colors disabled:opacity-60"
-      >
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center">
-          <img
-            src="https://www.gstatic.com/images/branding/googleg/1x/googleg_standard_color_128dp.png"
-            alt="Google"
-            title="Google"
-            width={20}
-            height={20}
-            className="h-5 w-5 object-contain"
-          />
-        </span>
-        {t('account.google')}
-      </button>
-
-      <div className="mt-5 flex items-center gap-3">
-        <span className="h-px flex-1 bg-background-200" />
-        <span className="font-label text-[10px] font-extrabold uppercase tracking-[0.18em] text-foreground-400">
-          {t('account.or')}
-        </span>
-        <span className="h-px flex-1 bg-background-200" />
-      </div>
-
-      <form onSubmit={submit} className="mt-5" noValidate>
+      <form onSubmit={submit} className="mt-6" noValidate>
         {mode === 'signup' && (
           <div className="min-w-0">
             <label htmlFor="account-name" className="block font-label text-[10px] font-extrabold uppercase tracking-[0.16em] text-foreground-600">

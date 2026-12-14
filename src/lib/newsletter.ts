@@ -1,38 +1,32 @@
-import { NEWSLETTER_FORM_URL } from '@/lib/platformServices';
-
-export { NEWSLETTER_FORM_URL };
-
 export type NewsletterResult = {
   ok: boolean;
   message: string;
 };
 
-type FormApiResponse = {
-  code?: string;
-  message?: string;
-  meta?: { message?: string; detail?: string };
+type NewsletterApiResponse = {
+  success?: boolean;
+  error?: string;
 };
 
 export async function subscribeToNewsletter(email: string): Promise<NewsletterResult> {
-  const params = new URLSearchParams();
-  params.append('email', email.trim());
-
   try {
-    const response = await fetch(NEWSLETTER_FORM_URL, {
+    const response = await fetch('/api/newsletter', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: params.toString(),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.trim() }),
     });
-    const responseText = await response.text();
-    let parsed: FormApiResponse | null = null;
+
+    let parsed: NewsletterApiResponse | null = null;
     try {
-      parsed = JSON.parse(responseText) as FormApiResponse;
+      parsed = (await response.json()) as NewsletterApiResponse;
     } catch {
       parsed = null;
     }
-    const serverMsg = parsed?.meta?.message || parsed?.message || parsed?.meta?.detail || responseText;
-    const ok = response.ok && parsed?.code === 'OK' && !/spam/i.test(serverMsg || '');
-    return { ok, message: serverMsg || '' };
+
+    return {
+      ok: response.ok && parsed?.success === true,
+      message: parsed?.error || '',
+    };
   } catch {
     return { ok: false, message: '' };
   }
