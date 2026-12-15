@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import Header from '@/components/feature/Header';
 import Footer from '@/components/feature/Footer';
 import LoginCard from './components/LoginCard';
-import TeamCodeGate from './components/TeamCodeGate';
 import PendingApproval from './components/PendingApproval';
 import EditorsPanel from './components/EditorsPanel';
 import ArticleList from './components/ArticleList';
@@ -21,13 +20,12 @@ type View = { mode: 'list' } | { mode: 'editor'; id?: string };
 type PublishMode = 'articles' | 'reportages' | 'videos' | 'about' | 'donate' | 'site';
 
 export default function RedactionPage() {
-  const { session, profile, loading, isChief, isPending, signIn, signOut } = useEditorSession();
+  const { session, profile, loading, isChief, isApproved, isPending, signIn, signOut } = useEditorSession();
   const [articles, setArticles] = useState<DbArticle[]>([]);
   const [videos, setVideos] = useState<DbVideo[]>([]);
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState('');
   const [view, setView] = useState<View>({ mode: 'list' });
-  const [unlocked, setUnlocked] = useState(false);
   const [searchParams] = useSearchParams();
   const requestedSection = searchParams.get('section');
   const [publishMode, setPublishMode] = useState<PublishMode>(
@@ -47,7 +45,7 @@ export default function RedactionPage() {
   const userId = session?.user.id ?? '';
 
   const refresh = useCallback(async () => {
-    if (!userId) return;
+    if (!userId || !isApproved) return;
     setListLoading(true);
     setListError('');
     try {
@@ -62,7 +60,7 @@ export default function RedactionPage() {
     } finally {
       setListLoading(false);
     }
-  }, [userId, isChief]);
+  }, [userId, isChief, isApproved]);
 
   useEffect(() => {
     void refresh();
@@ -87,16 +85,6 @@ export default function RedactionPage() {
   };
 
   const roleLabel = isChief ? 'Chef de rédaction' : 'Rédacteur';
-
-  const handleSignIn = async (email: string, password: string) => {
-    await signIn(email, password);
-    setUnlocked(true);
-  };
-
-  const handleSignOut = async () => {
-    setUnlocked(false);
-    await signOut();
-  };
 
   return (
     <div className="flex min-h-screen flex-col bg-background-50 text-foreground-950">
@@ -137,7 +125,7 @@ export default function RedactionPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => void handleSignOut()}
+                    onClick={() => void signOut()}
                     className="whitespace-nowrap border border-foreground-950/20 px-3 py-2 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-foreground-700 transition-colors hover:border-accent-600 hover:text-accent-700 cursor-pointer"
                   >
                     Déconnexion
@@ -156,7 +144,7 @@ export default function RedactionPage() {
             </div>
           ) : !session ? (
             <div className="grid grid-cols-1 gap-10 py-10 lg:grid-cols-[1fr_380px] lg:items-start">
-              <LoginCard onSignIn={handleSignIn} />
+              <LoginCard onSignIn={signIn} />
               <div className="border border-foreground-950/15 bg-background-100 p-6">
                 <h2 className="font-heading text-base font-extrabold tracking-tight">
                   Comment fonctionne la publication
@@ -195,19 +183,13 @@ export default function RedactionPage() {
                   </li>
                 </ul>
                 <p className="mt-5 border-t border-foreground-950/10 pt-4 text-xs leading-relaxed text-foreground-500">
-                  Aucune inscription publique : seuls les comptes créés par l’administrateur peuvent
-                  entrer, et ils restent sans droit jusqu’à sa validation.
+                  Créez votre compte sur la page Compte, puis connectez-vous ici pour demander
+                  l’accès. Le chef de rédaction doit valider votre compte avant toute publication.
                 </p>
               </div>
             </div>
-          ) : !unlocked ? (
-            <TeamCodeGate
-              email={session.user.email ?? ''}
-              onUnlock={() => setUnlocked(true)}
-              onSignOut={() => void handleSignOut()}
-            />
           ) : isPending ? (
-            <PendingApproval email={session.user.email ?? ''} onSignOut={handleSignOut} />
+            <PendingApproval email={session.user.email ?? ''} onSignOut={signOut} />
           ) : view.mode === 'editor' ? (
             publishMode === 'videos' ? (
               <VideoForm

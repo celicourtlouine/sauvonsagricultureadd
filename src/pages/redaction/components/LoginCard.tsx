@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { verifyTeamCode } from '@/lib/teamCode';
 
 interface Props {
   onSignIn: (email: string, password: string) => Promise<void>;
@@ -9,7 +8,6 @@ interface Props {
 export default function LoginCard({ onSignIn }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [teamCode, setTeamCode] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,17 +21,8 @@ export default function LoginCard({ onSignIn }: Props) {
       return;
     }
 
-    if (!teamCode.trim()) {
-      setError('Renseignez le code d’équipe fourni par la direction.');
-      return;
-    }
-
     setBusy(true);
     try {
-      if (!(await verifyTeamCode(teamCode))) {
-        setError('Code d’équipe invalide.');
-        return;
-      }
       await onSignIn(email.trim(), password);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'Connexion impossible.';
@@ -65,7 +54,7 @@ export default function LoginCard({ onSignIn }: Props) {
       >
         <h2 className="font-heading text-xl font-extrabold tracking-tight">Connexion rédaction</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-foreground-600">
-          Identifiez-vous avec votre e-mail, votre mot de passe, puis le code d’équipe remis par la direction.
+          Identifiez-vous avec votre e-mail et votre mot de passe.
         </p>
 
         <div className="mt-6 space-y-4">
@@ -116,35 +105,6 @@ export default function LoginCard({ onSignIn }: Props) {
               </button>
             </div>
           </div>
-
-          <div className="min-w-0">
-            <label
-              htmlFor="teamCode"
-              className="block font-label text-[10px] font-extrabold uppercase tracking-[0.16em] text-foreground-600"
-            >
-              Code d’équipe
-            </label>
-            <div className="relative mt-2">
-              <input
-                id="teamCode"
-                name="teamCode"
-                type="text"
-                value={teamCode}
-                onChange={(event) => setTeamCode(event.target.value)}
-                placeholder="Code fourni par la direction"
-                autoComplete="off"
-                spellCheck={false}
-                className="box-border w-full border border-foreground-950/20 bg-background-50 px-3 py-2.5 pr-11 text-sm uppercase tracking-[0.14em] text-foreground-900 placeholder:normal-case placeholder:tracking-normal placeholder:text-foreground-400 focus:border-primary-600 focus:outline-none"
-              />
-              <span className="pointer-events-none absolute right-3 top-1/2 flex h-4 w-4 -translate-y-1/2 items-center justify-center text-foreground-400">
-                <i className="ri-team-line" />
-              </span>
-            </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-foreground-500">
-              Ce code vous est remis directement par la direction. Il n’apparaît nulle part sur le
-              site et ne peut pas y être retrouvé.
-            </p>
-          </div>
         </div>
 
         {error && (
@@ -165,9 +125,8 @@ export default function LoginCard({ onSignIn }: Props) {
         </button>
 
         <p className="mt-5 border-t border-foreground-950/10 pt-4 text-xs leading-relaxed text-foreground-500">
-          L’inscription publique est fermée. Un compte ne peut être ouvert que par l’administrateur
-          du site, puis validé depuis le bandeau « Comptes rédaction ». Le code d’équipe, lui, n’est
-          connu que de la direction.
+          Créez d’abord votre compte sur la page Compte. Votre accès à la rédaction devra ensuite
+          être validé par le chef de rédaction.
         </p>
       </form>
     </div>
