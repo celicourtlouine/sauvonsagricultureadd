@@ -2,6 +2,7 @@ import type { D1Database, D1Row, PagesContext } from './_types';
 
 const SESSION_COOKIE = 'sla_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
+const PASSWORD_ITERATIONS = 100_000;
 const encoder = new TextEncoder();
 
 export interface AuthUser {
@@ -58,11 +59,11 @@ export async function hashPassword(password: string): Promise<string> {
     'deriveBits',
   ]);
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 120_000 },
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: PASSWORD_ITERATIONS },
     key,
     256,
   );
-  return `pbkdf2_sha256$120000$${toHex(salt)}$${toHex(new Uint8Array(bits))}`;
+  return `pbkdf2_sha256$${PASSWORD_ITERATIONS}$${toHex(salt)}$${toHex(new Uint8Array(bits))}`;
 }
 
 const equalBytes = (left: Uint8Array, right: Uint8Array): boolean => {
@@ -90,7 +91,7 @@ export async function verifyPassword(
     expected.length === 32;
 
   const candidateSalt = validFormat ? salt : new Uint8Array(16);
-  const candidateIterations = validFormat ? iterations : 120_000;
+  const candidateIterations = validFormat ? iterations : PASSWORD_ITERATIONS;
   const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, [
     'deriveBits',
   ]);
