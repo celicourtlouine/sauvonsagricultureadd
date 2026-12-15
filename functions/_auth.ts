@@ -44,7 +44,7 @@ export const isSameOriginRequest = (request: Request): boolean =>
 const toHex = (bytes: Uint8Array): string =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-const fromHex = (hex: string): Uint8Array => {
+const fromHex = (hex: string) => {
   if (!/^(?:[0-9a-f]{2})+$/i.test(hex)) return new Uint8Array();
   return Uint8Array.from(hex.match(/.{2}/g) ?? [], (byte) => Number.parseInt(byte, 16));
 };
