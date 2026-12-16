@@ -8,5 +8,16 @@
   },
   "observability": {
     "enabled": false
-  }
+  },
+
+  "r2_buckets": [
+      {
+        "binding": "BUCKET",
+        "bucket_name": "sauvagri-media"
+      },
+      {
+        "binding": "AVATARS",
+        "bucket_name": "sauvonsagri-avatars-prod"
+      }
+  ]
 }
