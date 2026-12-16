@@ -1,6 +1,7 @@
 import {
   AuthEnv,
   createSession,
+  getEditorProfile,
   isSameOriginRequest,
   sessionCookie,
   toPublicSession,
@@ -11,6 +12,7 @@ import type { D1Row, PagesFunction } from '../../_types';
 interface LoginBody {
   email?: unknown;
   password?: unknown;
+  editorial?: unknown;
 }
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -67,7 +69,7 @@ export const onRequestPost: PagesFunction<AuthEnv> = async (context) => {
     return Response.json({ error: 'Données de connexion invalides.' }, { status: 400 });
   }
 
-  const { email: rawEmail, password } = body as LoginBody;
+  const { email: rawEmail, password, editorial } = body as LoginBody;
   const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
   if (
     email.length > 254 ||
@@ -114,6 +116,12 @@ export const onRequestPost: PagesFunction<AuthEnv> = async (context) => {
     }
 
     await db.prepare('DELETE FROM auth_login_attempts WHERE email = ?').bind(email).run();
+    if (editorial === true) {
+      const editor = await getEditorProfile(db, { id: user.id, email: user.email, full_name: '' });
+      if (!editor || editor.status !== 'approved') {
+        return Response.json({ error: 'Accès rédaction non autorisé. Contactez l’administrateur.' }, { status: 403 });
+      }
+    }
     const { token } = await createSession(db, user.id);
     const { results: profileRows = [] } = await db
       .prepare('SELECT first_name, last_name FROM user_profiles WHERE id = ? LIMIT 1')

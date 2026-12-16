@@ -42,7 +42,7 @@ async function request<T>(
   return payload as T;
 }
 
-const postJson = (body?: Record<string, string>) => ({
+const postJson = (body?: Record<string, string | boolean>) => ({
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   ...(body ? { body: JSON.stringify(body) } : {}),
@@ -88,10 +88,10 @@ export async function registerWithD1(
   return payload.session;
 }
 
-export async function signInWithD1(email: string, password: string): Promise<D1Session> {
+export async function signInWithD1(email: string, password: string, editorial = false): Promise<D1Session> {
   const payload = await request<ApiResponse<D1Session>>(
     '/api/auth/login',
-    postJson({ email, password }),
+    postJson(editorial ? { email, password, editorial: true } : { email, password }),
   );
   if (!payload.session) throw new Error('Connexion invalide.');
   publishAuthChange();

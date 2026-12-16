@@ -119,9 +119,11 @@ export default function RedactionPage() {
                     <p className="font-heading text-sm font-bold text-foreground-900">
                       {profile?.full_name || session.user.email}
                     </p>
-                    <p className="font-label text-[9px] font-extrabold uppercase tracking-[0.16em] text-foreground-500">
-                      {roleLabel}
-                    </p>
+                    {isApproved && (
+                      <p className="font-label text-[9px] font-extrabold uppercase tracking-[0.16em] text-foreground-500">
+                        {roleLabel}
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -183,8 +185,7 @@ export default function RedactionPage() {
                   </li>
                 </ul>
                 <p className="mt-5 border-t border-foreground-950/10 pt-4 text-xs leading-relaxed text-foreground-500">
-                  Créez votre compte sur la page Compte, puis connectez-vous ici pour demander
-                  l’accès. Le chef de rédaction doit valider votre compte avant toute publication.
+                  Seuls les comptes autorisés par l’administrateur peuvent accéder à la rédaction.
                 </p>
               </div>
             </div>

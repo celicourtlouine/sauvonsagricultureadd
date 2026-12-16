@@ -51,7 +51,7 @@ export function useEditorSession() {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    await signInWithD1(email, password);
+    await signInWithD1(email, password, true);
     const next = await getD1EditorSession();
     setSession(next.session);
     setProfile(next.profile);

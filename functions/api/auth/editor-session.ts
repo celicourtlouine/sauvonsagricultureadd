@@ -13,22 +13,7 @@ export const onRequestGet: PagesFunction<AuthEnv> = async (context) => {
       return Response.json({ error: 'Authentification requise.' }, { status: 401 });
     }
 
-    let profile = await getEditorProfile(context.env.DB, session.user);
-    if (!profile) {
-      await context.env.DB.prepare(
-        `INSERT OR IGNORE INTO editor_profiles
-         (user_id, email, full_name, role, status, created_at)
-         VALUES (?, ?, ?, 'redacteur', 'pending', ?)`,
-      )
-        .bind(
-          session.user.id,
-          session.user.email,
-          session.user.full_name,
-          new Date().toISOString(),
-        )
-        .run();
-      profile = await getEditorProfile(context.env.DB, session.user);
-    }
+    const profile = await getEditorProfile(context.env.DB, session.user);
 
     return Response.json(
       {

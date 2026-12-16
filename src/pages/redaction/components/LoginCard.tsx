@@ -125,8 +125,7 @@ export default function LoginCard({ onSignIn }: Props) {
         </button>
 
         <p className="mt-5 border-t border-foreground-950/10 pt-4 text-xs leading-relaxed text-foreground-500">
-          Créez d’abord votre compte sur la page Compte. Votre accès à la rédaction devra ensuite
-          être validé par le chef de rédaction.
+          Votre compte doit être autorisé par l’administrateur avant la connexion à la rédaction.
         </p>
       </form>
     </div>
