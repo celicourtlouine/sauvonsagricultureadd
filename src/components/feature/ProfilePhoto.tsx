@@ -75,10 +75,8 @@ export default function ProfilePhoto({ onChange }: { onChange: (hasAvatar: boole
 
   return (
     <section className="mt-5 border-t border-background-200 pt-5">
-      <h3 className="font-heading text-base font-bold">{t('account.avatarTitle')}</h3>
-      <p className="mt-1 text-xs text-foreground-600">{t('account.avatarHint')}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className={`rounded-full border border-foreground-950/20 px-4 py-2 font-label text-[11px] font-bold uppercase tracking-[0.1em] ${busy || loading ? 'opacity-60' : 'cursor-pointer hover:border-primary-700'}`}>
+      <div className="flex flex-wrap items-center gap-3">
+        <label className={`rounded-md border border-foreground-950/20 px-4 py-2 text-sm font-semibold ${busy || loading ? 'opacity-60' : 'cursor-pointer hover:border-primary-700'}`}>
           {t(hasAvatar ? 'account.avatarReplace' : 'account.avatarChoose')}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy || loading} onChange={(event) => void upload(event)} />
         </label>
