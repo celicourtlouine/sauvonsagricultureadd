@@ -10,6 +10,7 @@ import useSiteIdentity from '@/hooks/useSiteIdentity';
 import useTodayLabel from '@/hooks/useTodayLabel';
 import useWeather from '@/hooks/useWeather';
 import { BRAND_LOGO_URL } from '@/lib/platformServices';
+import AccountMenu from '@/components/feature/AccountMenu';
 
 const navItems = [
   { key: 'nav.home', to: '/' },
@@ -132,7 +133,7 @@ export default function Header() {
   return (
     <header className="w-full sticky top-0 z-40 bg-background-50 border-b border-background-200 shadow-sm">
       <div className="bg-primary-800 border-b border-primary-900">
-        <div className="w-full px-4 md:px-8 h-8 flex items-center justify-between gap-3 font-label text-[10px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-background-50">
+        <div className="w-full px-3 md:px-8 min-h-12 flex items-center justify-between gap-2 font-label text-[10px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-background-50">
           <span className="flex min-w-0 items-center gap-1.5 md:gap-2">
             <i className="ri-calendar-line shrink-0 text-[12px] text-accent-200 opacity-90" aria-hidden="true" />
             <span className="truncate normal-case tracking-[0.06em]">{todayLabel}</span>
@@ -147,6 +148,11 @@ export default function Header() {
               </>
             )}
           </span>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="rounded-full bg-background-50"><ThemeToggle /></div>
+            <div className="rounded-full bg-background-50"><LanguageSwitch /></div>
+            <AccountMenu />
+          </div>
         </div>
       </div>
       <div className="bg-background-50">
@@ -185,28 +191,10 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-2 md:gap-5 shrink-0">
-            <div className="hidden xl:block font-label shrink-0">
-              <Link
-                to="/compte"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-background-300 bg-background-50 py-1 pl-1 pr-3.5 font-label text-[11px] font-extrabold uppercase tracking-[0.1em] text-foreground-900 transition-colors hover:border-primary-600 hover:bg-primary-50 cursor-pointer"
-              >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-700 text-[13px] text-background-50">
-                  <i className="ri-user-line" />
-                </span>
-                {t('header.login')}
-              </Link>
-            </div>
-
-            <div className="hidden lg:flex xl:hidden items-center gap-3 shrink-0">
-              <LanguageSwitch />
-            </div>
-
             <div className="lg:hidden flex items-center gap-1 sm:gap-2">
               <button type="button" aria-label={t('header.search')} title={t('header.search')} onClick={() => setSearchOpen(!searchOpen)} className="shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-foreground-700 hover:bg-background-100 cursor-pointer text-[17px] sm:text-lg">
                 <i className={searchOpen ? 'ri-close-line' : 'ri-search-line'} />
               </button>
-              <ThemeToggle />
-              <LanguageSwitch />
               <button
                 type="button"
                 aria-label={donateLabel}
@@ -331,9 +319,7 @@ export default function Header() {
             >
               <i className="ri-hand-heart-line text-[13px]" /> <span className="hidden xl:inline">{donateLabel}</span>
             </button>
-            <ThemeToggle />
             <HeaderSearch />
-            <LanguageSwitch />
           </div>
         </div>
       </nav>

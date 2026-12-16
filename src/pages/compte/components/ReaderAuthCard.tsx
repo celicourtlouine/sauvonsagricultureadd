@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   getD1Session,
   registerWithD1,
   signInWithD1,
-  signOutFromD1,
   subscribeToD1AuthChanges,
   type D1Session,
 } from '@/lib/d1Auth';
@@ -16,6 +16,7 @@ const REMEMBERED_EMAIL_KEY = 'sla.reader.email';
 
 export default function ReaderAuthCard() {
   const { t } = useLocale();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>('signup');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -23,9 +24,7 @@ export default function ReaderAuthCard() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [notify, setNotify] = useState('');
   const [newsletterOptIn, setNewsletterOptIn] = useState(true);
-  const [newsletterIssue, setNewsletterIssue] = useState('');
   const [session, setSession] = useState<D1Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [rememberEmail, setRememberEmail] = useState(true);
@@ -54,19 +53,24 @@ export default function ReaderAuthCard() {
     void bootstrap();
 
     const unsubscribe = subscribeToD1AuthChanges(() => {
-      void getD1Session().then(setSession).catch(() => setSession(null));
+      void getD1Session()
+        .then((next) => { if (active) setSession(next); })
+        .catch(() => { if (active) setError(t('account.errGeneric')); });
     });
 
     return () => {
       active = false;
       unsubscribe();
     };
-  }, []);
+  }, [t]);
+
+  useEffect(() => {
+    if (!checking && session && !busy) navigate('/', { replace: true });
+  }, [busy, checking, navigate, session]);
 
   const switchMode = (next: Mode) => {
     setMode(next);
     setError('');
-    setNotify('');
   };
 
   const persistEmail = (value: string) => {
@@ -84,8 +88,6 @@ export default function ReaderAuthCard() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
-    setNotify('');
-    setNewsletterIssue('');
 
     if (!email.trim() || !password.trim() || (mode === 'signup' && !fullName.trim())) {
       setError(t('account.errRequired'));
@@ -116,12 +118,14 @@ export default function ReaderAuthCard() {
         if (newsletterOptIn) {
           const result = await subscribeToNewsletter(cleanEmail);
           subscribed = result.ok;
-          if (!result.ok) setNewsletterIssue(t('account.newsletterFailed'));
         }
 
         persistEmail(cleanEmail);
         setPassword('');
-        setNotify(subscribed ? t('account.signedNewsletter') : t('account.signedText'));
+        navigate('/', {
+          replace: true,
+          state: newsletterOptIn && !subscribed ? { accountNotice: t('account.newsletterFailed') } : null,
+        });
       } else {
         try {
           await signInWithD1(email.trim(), password);
@@ -138,7 +142,7 @@ export default function ReaderAuthCard() {
         }
         persistEmail(email.trim());
         setPassword('');
-        setNotify(t('account.signedText'));
+        navigate('/', { replace: true });
       }
     } catch {
       setError(t('account.errGeneric'));
@@ -147,50 +151,10 @@ export default function ReaderAuthCard() {
     }
   };
 
-  const signOut = async () => {
-    setBusy(true);
-    try {
-      await signOutFromD1();
-      setNotify('');
-      setMode('signup');
-    } catch {
-      setError(t('account.errGeneric'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (checking) {
+  if (checking || session) {
     return (
       <div className="min-w-0 border border-background-200 bg-background-50 rounded-lg p-6 md:p-8">
         <p className="text-sm text-foreground-600">{t('account.loading')}</p>
-      </div>
-    );
-  }
-
-  if (session) {
-    const meta = session.user.user_metadata as { full_name?: string } | null;
-    const name = meta?.full_name?.trim() || session.user.email || '';
-    return (
-      <div className="min-w-0 border border-background-200 bg-background-50 rounded-lg p-6 md:p-8">
-        <span className="inline-flex items-center gap-2 rounded-full bg-primary-50 px-3 py-1 font-label text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary-700">
-          <i className="ri-checkbox-circle-line text-sm" />
-          {t('account.signedTitle')}
-        </span>
-        <h2 className="mt-4 font-heading font-extrabold text-xl md:text-2xl leading-snug break-words">
-          {name}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-foreground-700">{t('account.signedText')}</p>
-        <div className="mt-5 border-t border-background-200 pt-5 flex flex-col sm:flex-row gap-3">
-          <button
-            type="button"
-            onClick={signOut}
-            disabled={busy}
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-5 py-3 rounded-full border border-foreground-950/20 font-label text-[11px] font-extrabold uppercase tracking-[0.14em] hover:border-primary-700 hover:text-primary-700 cursor-pointer transition-colors disabled:opacity-60"
-          >
-            <i className="ri-logout-box-r-line" /> {t('account.signOut')}
-          </button>
-        </div>
       </div>
     );
   }
@@ -322,17 +286,6 @@ export default function ReaderAuthCard() {
             {error}
           </p>
         )}
-        {notify && (
-          <p className="mt-4 border-l-2 border-primary-600 bg-primary-50 px-3 py-2 text-sm text-primary-900 rounded-r-md">
-            {notify}
-          </p>
-        )}
-        {newsletterIssue && (
-          <p role="alert" className="mt-3 border-l-2 border-accent-500 bg-accent-50 px-3 py-2 text-sm text-accent-900 rounded-r-md">
-            {newsletterIssue}
-          </p>
-        )}
-
         <button
           type="submit"
           disabled={busy}

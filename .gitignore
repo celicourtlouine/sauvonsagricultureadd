@@ -28,6 +28,8 @@ lerna-debug.log*
 .cache/
 .eslintcache
 *.tsbuildinfo
+.wrangler/
+.dev.vars*
 
 # Éditeurs de code et système d'exploitation
 .vscode/*

@@ -1,6 +1,7 @@
 import { isSameOriginRequest, requireApprovedEditor } from '../_auth';
 import type { AuthEnv } from '../_auth';
 import type { PagesFunction } from '../_types';
+import { IMAGE_TYPES, MAX_IMAGE_SIZE } from '../_image';
 
 interface R2BucketBinding {
   put(
@@ -15,32 +16,6 @@ interface Env extends AuthEnv {
   BUCKET: R2BucketBinding;
   PUBLIC_MEDIA_URL?: string;
 }
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const FILE_TYPES: Record<string, { extension: string; signature: (bytes: Uint8Array) => boolean }> = {
-  'image/jpeg': {
-    extension: 'jpg',
-    signature: (bytes) => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff,
-  },
-  'image/png': {
-    extension: 'png',
-    signature: (bytes) =>
-      bytes[0] === 0x89 &&
-      bytes[1] === 0x50 &&
-      bytes[2] === 0x4e &&
-      bytes[3] === 0x47 &&
-      bytes[4] === 0x0d &&
-      bytes[5] === 0x0a &&
-      bytes[6] === 0x1a &&
-      bytes[7] === 0x0a,
-  },
-  'image/webp': {
-    extension: 'webp',
-    signature: (bytes) =>
-      String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
-      String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP',
-  },
-};
 
 const ALLOWED_FOLDERS = new Set([
   'articles/covers',
@@ -80,11 +55,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (!(file instanceof File) || typeof folder !== 'string' || !ALLOWED_FOLDERS.has(folder)) {
     return errorResponse('Fichier ou dossier invalide.', 400);
   }
-  if (file.size === 0 || file.size > MAX_FILE_SIZE) {
+  if (file.size === 0 || file.size > MAX_IMAGE_SIZE) {
     return errorResponse('Image vide ou trop volumineuse (maximum 5 Mo).', 413);
   }
 
-  const fileType = FILE_TYPES[file.type];
+  const fileType = IMAGE_TYPES[file.type];
   if (!fileType) return errorResponse('Format accepté : JPEG, PNG ou WebP.', 415);
 
   const imageData = await file.arrayBuffer();
