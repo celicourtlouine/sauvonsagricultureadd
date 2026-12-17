@@ -29,6 +29,8 @@ export default {
   'header.language': 'Language',
   'header.theme.dark': 'Turn on dark mode',
   'header.theme.light': 'Turn on light mode',
+  'accountMenu.darkMode': 'Dark mode',
+  'accountMenu.contact': 'Contact us',
 
   'search.title': 'Search',
   'search.placeholder': 'Search a story, an author, a video…',

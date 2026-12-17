@@ -29,6 +29,8 @@ export default {
   'header.language': 'Langue',
   'header.theme.dark': 'Activer le mode sombre',
   'header.theme.light': 'Activer le mode clair',
+  'accountMenu.darkMode': 'Mode sombre',
+  'accountMenu.contact': 'Contactez-nous',
 
   'search.title': 'Recherche',
   'search.placeholder': 'Rechercher un article, un auteur, une vidéo…',

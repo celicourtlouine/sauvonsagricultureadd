@@ -132,7 +132,7 @@ export default function Header() {
 
   return (
     <header className="w-full sticky top-0 z-40 bg-background-50 border-b border-background-200 shadow-sm">
-      <div className="bg-primary-800 border-b border-primary-900">
+      <div className="bg-[#008000] border-b border-primary-900">
         <div className="w-full px-3 md:px-8 min-h-12 flex items-center justify-between gap-2 font-label text-[10px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-background-50">
           <span className="flex min-w-0 items-center gap-1.5 md:gap-2">
             <i className="ri-calendar-line shrink-0 text-[12px] text-accent-200 opacity-90" aria-hidden="true" />
