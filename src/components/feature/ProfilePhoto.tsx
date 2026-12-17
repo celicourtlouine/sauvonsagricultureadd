@@ -3,7 +3,7 @@ import { useLocale } from '@/hooks/useLocale';
 
 export const AVATAR_URL = '/api/auth/avatar';
 
-export default function ProfilePhoto({ onChange }: { onChange: (hasAvatar: boolean) => void }) {
+export default function ProfilePhoto({ onChange, itemClass }: { onChange: (hasAvatar: boolean) => void; itemClass: string }) {
   const { t } = useLocale();
   const [hasAvatar, setHasAvatar] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -74,20 +74,20 @@ export default function ProfilePhoto({ onChange }: { onChange: (hasAvatar: boole
   };
 
   return (
-    <section className="mt-5 border-t border-background-200 pt-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <label className={`rounded-md border border-foreground-950/20 px-4 py-2 text-sm font-semibold ${busy || loading ? 'opacity-60' : 'cursor-pointer hover:border-primary-700'}`}>
-          {t(hasAvatar ? 'account.avatarReplace' : 'account.avatarChoose')}
-          <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy || loading} onChange={(event) => void upload(event)} />
-        </label>
-        {hasAvatar && (
-          <button type="button" disabled={busy || loading} onClick={() => void remove()} className="text-xs font-semibold text-foreground-700 underline disabled:opacity-60">
-            {t('account.avatarRemove')}
-          </button>
-        )}
-      </div>
-      {error && <p role="alert" className="mt-3 text-sm text-accent-800">{error}</p>}
-      {notice && <p role="status" className="mt-3 text-sm text-primary-700">{notice}</p>}
+    <section>
+      <label className={`${itemClass} focus-within:outline focus-within:outline-2 focus-within:outline-primary-700 ${busy || loading ? 'opacity-60' : 'cursor-pointer'}`}>
+        <i className="ri-camera-line text-xl" aria-hidden="true" />
+        {t('account.avatarChoose')}
+        <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy || loading} onChange={(event) => void upload(event)} />
+      </label>
+      {hasAvatar && (
+        <button type="button" disabled={busy || loading} onClick={() => void remove()} className={`${itemClass} disabled:opacity-60`}>
+          <i className="ri-delete-bin-line text-xl" aria-hidden="true" />
+          {t('account.avatarRemove')}
+        </button>
+      )}
+      {error && <p role="alert" className="px-4 pb-3 text-sm text-accent-800">{error}</p>}
+      {notice && <p role="status" className="px-4 pb-3 text-sm text-primary-700">{notice}</p>}
     </section>
   );
 }

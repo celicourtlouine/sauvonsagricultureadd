@@ -153,12 +153,14 @@ export default function AccountMenu() {
       {open && (
         <div role="dialog" aria-label={t('header.account')} className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-4rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-background-200 bg-background-50 text-foreground-950 shadow-xl normal-case tracking-normal font-normal">
           {session ? (
-            <div className="border-b border-background-200 px-4 py-3">
-              <p className="break-words text-sm font-semibold">{name}</p>
-              <p className="mt-1 break-all text-xs text-foreground-600">{session.user.email}</p>
-              <ProfilePhoto key={session.user.id} onChange={(value) => { setHasAvatar(value); setPhotoError(false); setVersion((previous) => previous + 1); }} />
-              {photoError && <p role="alert" className="mt-2 text-xs text-accent-800">{t('account.avatarError')}</p>}
-            </div>
+            <>
+              <div className="border-b border-background-200 px-4 py-3">
+                <p className="break-words text-sm font-semibold">{name}</p>
+                <p className="mt-1 break-all text-xs text-foreground-600">{session.user.email}</p>
+              </div>
+              <ProfilePhoto key={session.user.id} itemClass={itemClass} onChange={(value) => { setHasAvatar(value); setPhotoError(false); setVersion((previous) => previous + 1); }} />
+              {photoError && <p role="alert" className="px-4 pb-3 text-xs text-accent-800">{t('account.avatarError')}</p>}
+            </>
           ) : (
             <div className="border-b border-background-200">
               <Link to="/compte" onClick={() => setOpen(false)} className={itemClass}>

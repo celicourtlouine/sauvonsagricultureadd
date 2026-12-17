@@ -460,7 +460,6 @@ export default {
   'account.signedText': 'Thank you for supporting Sauvons l’Agriculture. Your newsletter arrives every Friday.',
   'account.signOut': 'Sign out',
   'account.avatarChoose': 'Profile photo',
-  'account.avatarReplace': 'Change photo',
   'account.avatarRemove': 'Remove photo',
   'account.avatarAlt': 'Your profile photo',
   'account.avatarSaved': 'Profile photo saved.',

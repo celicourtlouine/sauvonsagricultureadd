@@ -462,7 +462,6 @@ export default {
   'account.signedText': 'Merci de soutenir Sauvons l’Agriculture. Votre infolettre arrive chaque vendredi.',
   'account.signOut': 'Se déconnecter',
   'account.avatarChoose': 'Photo de profil',
-  'account.avatarReplace': 'Changer la photo',
   'account.avatarRemove': 'Supprimer la photo',
   'account.avatarAlt': 'Votre photo de profil',
   'account.avatarSaved': 'Photo de profil enregistrée.',
