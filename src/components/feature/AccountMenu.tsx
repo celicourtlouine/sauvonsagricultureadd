@@ -119,9 +119,8 @@ export default function AccountMenu() {
   }
   if (!session) {
     return (
-      <Link to="/compte" className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-background-50 px-2 py-2 font-label text-[9px] sm:text-[11px] font-extrabold uppercase tracking-normal sm:tracking-[0.1em] text-primary-800 transition-colors hover:bg-primary-50">
+      <Link to="/compte" aria-label={t('header.login')} title={t('header.login')} className="inline-flex items-center justify-center rounded-full bg-background-50 p-2 text-primary-800 transition-colors hover:bg-primary-50">
         <i className="ri-user-line text-sm" aria-hidden="true" />
-        {t('header.login')}
       </Link>
     );
   }
