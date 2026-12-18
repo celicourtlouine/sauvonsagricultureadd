@@ -6,6 +6,7 @@ import {
   estimateReadTime,
   fetchArticleById,
   saveArticle,
+  sectionLabelFr,
   slugify,
   uploadArticleCover,
   type ArticleDraft,
@@ -51,6 +52,7 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
   const [draft, setDraft] = useState<ArticleDraft>(
     emptyDraft(profile?.full_name ?? '', initialSection),
   );
+  const [originalSection, setOriginalSection] = useState<ArticleSection | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [loading, setLoading] = useState(Boolean(articleId));
@@ -67,6 +69,7 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
       try {
         const row = await fetchArticleById(articleId);
         if (!active || !row) return;
+        setOriginalSection(row.section);
         setDraft({
           slug: row.slug,
           section: row.section,
@@ -103,7 +106,13 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
     [draft.body_fr],
   );
   const isReportage = draft.section === 'reportages' || (!articleId && mode === 'reportages');
-  const articleSectionOptions = ARTICLE_SECTIONS.filter((item) => item.key !== 'reportages');
+  const articleSectionOptions = ARTICLE_SECTIONS.filter(
+    (item) => item.key !== 'reportages' && item.key !== 'chroniques',
+  );
+  const legacySection = originalSection && originalSection !== 'reportages'
+    && !articleSectionOptions.some((item) => item.key === originalSection)
+    ? originalSection
+    : null;
 
   function update<K extends keyof ArticleDraft>(key: K, value: ArticleDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -355,13 +364,15 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
 
         <aside className="space-y-5">
           <div className="min-w-0">
-            <span className={labelClass}>Rubrique *</span>
+            {isReportage
+              ? <span className={labelClass}>Rubrique *</span>
+              : <label htmlFor="section" className={labelClass}>Rubrique *</label>}
             {isReportage ? (
               <div className="mt-2 flex items-center gap-2 border border-foreground-950/15 bg-background-100 px-3 py-2.5">
                 <span className="flex h-5 w-5 items-center justify-center text-accent-700">
                   <i className="ri-camera-3-line" />
                 </span>
-                <span className="font-heading text-sm font-bold text-foreground-900">Photo-reportages</span>
+                <span className="font-heading text-sm font-bold text-foreground-900">Reportages</span>
               </div>
             ) : (
               <select
@@ -376,12 +387,15 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
                     {section.label}
                   </option>
                 ))}
+                {legacySection && (
+                  <option value={legacySection}>{sectionLabelFr(legacySection)} (ancienne rubrique)</option>
+                )}
               </select>
             )}
             <p className="mt-1.5 text-xs leading-relaxed text-foreground-500">
               {isReportage
                 ? 'Un photo-reportage reste dans sa rubrique et n’apparaît jamais comme article.'
-                : 'Les photo-reportages se créent depuis l’onglet Photo-reportages.'}
+                : 'Les photo-reportages se créent depuis l’onglet Reportages.'}
             </p>
           </div>
 

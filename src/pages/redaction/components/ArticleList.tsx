@@ -50,7 +50,7 @@ export default function ArticleList({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-heading text-2xl font-extrabold tracking-tight">
-            {isReportageMode ? 'Mes photo-reportages' : 'Mes articles'}
+            {isReportageMode ? 'Mes reportages' : 'Mes articles'}
           </h2>
           <p className="mt-1 text-sm text-foreground-600">
             {articles.length} {isReportageMode ? 'reportage' : 'article'}

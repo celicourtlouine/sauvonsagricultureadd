@@ -227,7 +227,7 @@ export default function RedactionPage() {
                 {(
                   [
                     { key: 'articles', label: 'Articles', icon: 'ri-file-text-line' },
-                    { key: 'reportages', label: 'Photo-reportages', icon: 'ri-camera-3-line' },
+                    { key: 'reportages', label: 'Reportages', icon: 'ri-camera-3-line' },
                     { key: 'videos', label: 'Vidéos', icon: 'ri-youtube-line' },
                     { key: 'about', label: 'Page À propos', icon: 'ri-information-line' },
                     { key: 'donate', label: 'Bandeau de dons', icon: 'ri-hand-heart-line' },

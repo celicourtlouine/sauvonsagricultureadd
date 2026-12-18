@@ -102,7 +102,7 @@ const SECTION_LABEL: Record<string, { fr: string; en: string }> = {
 };
 
 export const sectionLabelFr = (section: string): string =>
-  ARTICLE_SECTIONS.find((item) => item.key === section)?.label ?? section;
+  SECTION_LABEL[section]?.fr ?? section;
 
 export const slugify = (value: string): string =>
   value
