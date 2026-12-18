@@ -6,6 +6,10 @@ interface Env {
 }
 
 const ARTICLE_SECTIONS = new Set([
+  'actualites',
+  'entretiens',
+  'explicatifs',
+  'portraits',
   'economie',
   'environnement',
   'societe',

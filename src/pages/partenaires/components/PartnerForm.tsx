@@ -1,8 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { useLocale } from '@/hooks/useLocale';
-import { PARTNER_FORM_URL } from '@/lib/platformServices';
-
-const FORM_URL = PARTNER_FORM_URL;
 
 export default function PartnerForm() {
   const { t } = useLocale();
@@ -15,10 +12,10 @@ export default function PartnerForm() {
     const data = new FormData(form);
     const trap = String(data.get('company_alt') || '').trim();
     if (trap) {
-      setStatus('success');
+      setFormError(t('partnersPage.form.error'));
+      setStatus('error');
       return;
     }
-    data.delete('company_alt');
 
     const email = String(data.get('email') || '').trim();
     const organisation = String(data.get('organisation') || '').trim();
@@ -35,26 +32,17 @@ export default function PartnerForm() {
     setFormError('');
 
     try {
-      const params = new URLSearchParams();
-      data.forEach((value, key) => params.append(key, String(value)));
-      const response = await fetch(FORM_URL, {
+      const response = await fetch('/api/partnership', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: params.toString(),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(data)),
       });
-      const responseText = await response.text();
-      let parsed: { code?: string; message?: string; meta?: { message?: string; detail?: string } } | null = null;
-      try {
-        parsed = JSON.parse(responseText);
-      } catch {
-        parsed = null;
-      }
-      const serverMsg = parsed?.meta?.message || parsed?.message || parsed?.meta?.detail || responseText;
-      if (response.ok && parsed?.code === 'OK' && !/spam/i.test(serverMsg || '')) {
+      const result: unknown = await response.json();
+      if (response.ok && result !== null && typeof result === 'object' && 'success' in result && result.success === true) {
         setStatus('success');
         form.reset();
       } else {
-        setFormError(serverMsg || t('partnersPage.form.error'));
+        setFormError(t('partnersPage.form.error'));
         setStatus('error');
       }
     } catch {
@@ -70,7 +58,6 @@ export default function PartnerForm() {
   return (
     <form
       id="partner-form"
-      data-readdy-form
       onSubmit={handleSubmit}
       className="w-full bg-background-50 border border-background-200 p-5 md:p-6 box-border"
     >

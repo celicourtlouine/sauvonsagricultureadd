@@ -129,8 +129,8 @@ CREATE INDEX IF NOT EXISTS idx_categories_slug_en ON article_categories(slug_en)
 CREATE TABLE IF NOT EXISTS articles (
   id TEXT PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
-  section TEXT NOT NULL DEFAULT 'economie'
-    CHECK (section IN ('economie', 'environnement', 'societe', 'productions', 'opinions', 'chroniques', 'reportages')),
+  section TEXT NOT NULL DEFAULT 'actualites'
+    CHECK (section IN ('actualites', 'entretiens', 'explicatifs', 'portraits', 'economie', 'environnement', 'societe', 'productions', 'opinions', 'chroniques', 'reportages')),
   title_fr TEXT NOT NULL,
   title_en TEXT,
   excerpt_fr TEXT NOT NULL DEFAULT '',
@@ -175,6 +175,12 @@ CREATE TABLE IF NOT EXISTS videos (
 
 CREATE INDEX IF NOT EXISTS idx_videos_status_published_at
   ON videos(status, published_at DESC);
+
+CREATE TABLE IF NOT EXISTS partnership_rate_limits (
+  key TEXT PRIMARY KEY,
+  window_started_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS article_comments (
   id TEXT PRIMARY KEY,

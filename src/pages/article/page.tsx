@@ -13,6 +13,10 @@ import { ArticleBody, usedGalleryIndexes } from '@/lib/richText';
 import type { SectionArticle } from '@/types/section';
 
 const SECTION_META: { key: ArticleSection; titleKey: string }[] = [
+  { key: 'actualites', titleKey: 'nav.news' },
+  { key: 'entretiens', titleKey: 'nav.interviews' },
+  { key: 'explicatifs', titleKey: 'nav.explainers' },
+  { key: 'portraits', titleKey: 'nav.portraits' },
   { key: 'economie', titleKey: 'nav.economy' },
   { key: 'environnement', titleKey: 'nav.environment' },
   { key: 'societe', titleKey: 'nav.society' },
@@ -89,14 +93,15 @@ export default function ArticlePage() {
     return <NotFound />;
   }
 
-  const sectionLabel = t(meta.titleKey);
+  const articleMeta = SECTION_META.find((entry) => entry.key === article.filter) ?? meta;
+  const sectionLabel = t(articleMeta.titleKey);
   const blocks = article.body[lang];
   const inlinePhotos = usedGalleryIndexes(blocks);
   const remainingGallery = article.gallery
     .map((photo, index) => ({ photo, number: index + 1 }))
     .filter((entry) => !inlinePhotos.has(entry.number));
-  const sectionPath = `/${meta.key}`;
-  const isOpinion = meta.key === 'opinions' || meta.key === 'chroniques';
+  const sectionPath = `/${articleMeta.key}`;
+  const isOpinion = articleMeta.key === 'opinions' || articleMeta.key === 'chroniques';
 
   return (
     <div className="min-h-screen bg-background-50 text-foreground-950">

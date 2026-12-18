@@ -2,10 +2,6 @@ import type { RouteObject } from "react-router-dom";
 import { Navigate } from "react-router-dom";
 import NotFound from "../pages/NotFound";
 import Home from "../pages/home/page";
-import EconomyPage from "../pages/economie/page";
-import EnvironnementPage from "../pages/environnement/page";
-import SocietePage from "../pages/societe/page";
-import ProductionsPage from "../pages/productions/page";
 import ArticlePage from "../pages/article/page";
 import OpinionsPage from "../pages/opinions/page";
 import ChroniquesPage from "../pages/chroniques/page";
@@ -21,28 +17,45 @@ import PartnersPage from "../pages/partenaires/page";
 import ContactPage from "../pages/contact/page";
 import RedactionPage from "../pages/redaction/page";
 import SearchPage from "../pages/recherche/page";
+import SectionPage from "../pages/section/SectionPage";
 import { EDITOR_PATH, LEGACY_EDITOR_PATH } from "@/lib/editorRoute";
 
 const routes: RouteObject[] = [
+  {
+    path: "/actualites",
+    element: <SectionPage titleKey="nav.news" basePath="/actualites" />,
+  },
+  {
+    path: "/entretiens",
+    element: <SectionPage titleKey="nav.interviews" basePath="/entretiens" />,
+  },
+  {
+    path: "/explicatifs",
+    element: <SectionPage titleKey="nav.explainers" basePath="/explicatifs" />,
+  },
+  {
+    path: "/portraits",
+    element: <SectionPage titleKey="nav.portraits" basePath="/portraits" />,
+  },
   {
     path: "/",
     element: <Home />,
   },
   {
     path: "/economie",
-    element: <EconomyPage />,
+    element: <Navigate to="/actualites" replace />,
   },
   {
     path: "/environnement",
-    element: <EnvironnementPage />,
+    element: <Navigate to="/actualites" replace />,
   },
   {
     path: "/societe",
-    element: <SocietePage />,
+    element: <Navigate to="/actualites" replace />,
   },
   {
     path: "/productions",
-    element: <ProductionsPage />,
+    element: <Navigate to="/actualites" replace />,
   },
   {
     path: "/opinions",

@@ -25,7 +25,7 @@ interface Props {
   onCancel: () => void;
 }
 
-const emptyDraft = (author: string, section: ArticleSection = 'economie'): ArticleDraft => ({
+const emptyDraft = (author: string, section: ArticleSection = 'actualites'): ArticleDraft => ({
   slug: '',
   section,
   title_fr: '',

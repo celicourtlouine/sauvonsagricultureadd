@@ -18,10 +18,10 @@ export default function Footer() {
   const sectionsColumn: FooterColumn = {
     title: t('footer.sections'),
     links: [
-      { label: t('nav.economy'), to: '/economie' },
-      { label: t('nav.society'), to: '/societe' },
-      { label: t('nav.productions'), to: '/productions' },
-      { label: t('nav.environment'), to: '/environnement' },
+      { label: t('nav.news'), to: '/actualites' },
+      { label: t('nav.interviews'), to: '/entretiens' },
+      { label: t('nav.explainers'), to: '/explicatifs' },
+      { label: t('nav.portraits'), to: '/portraits' },
     ],
   };
 

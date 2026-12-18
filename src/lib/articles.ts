@@ -4,6 +4,10 @@ import { requestApi } from '@/lib/apiClient';
 import { resolveR2ImageUrl, uploadImageToR2 } from '@/lib/r2Storage';
 
 export type ArticleSection =
+  | 'actualites'
+  | 'entretiens'
+  | 'explicatifs'
+  | 'portraits'
   | 'economie'
   | 'environnement'
   | 'societe'
@@ -74,16 +78,20 @@ export interface ArticleSearchResult {
 }
 
 export const ARTICLE_SECTIONS: { key: ArticleSection; label: string }[] = [
-  { key: 'economie', label: 'Économie' },
-  { key: 'environnement', label: 'Environnement' },
-  { key: 'societe', label: 'Société' },
-  { key: 'productions', label: 'Productions' },
+  { key: 'actualites', label: 'Actualités' },
+  { key: 'entretiens', label: 'Entretiens' },
+  { key: 'explicatifs', label: 'Explicatifs' },
   { key: 'opinions', label: 'Opinions' },
+  { key: 'portraits', label: 'Portraits' },
   { key: 'chroniques', label: 'Chroniques' },
   { key: 'reportages', label: 'Reportages' },
 ];
 
 const SECTION_LABEL: Record<string, { fr: string; en: string }> = {
+  actualites: { fr: 'Actualités', en: 'News' },
+  entretiens: { fr: 'Entretiens', en: 'Interviews' },
+  explicatifs: { fr: 'Explicatifs', en: 'Explainers' },
+  portraits: { fr: 'Portraits', en: 'Profiles' },
   economie: { fr: 'Économie', en: 'Economy' },
   environnement: { fr: 'Environnement', en: 'Environment' },
   societe: { fr: 'Société', en: 'Society' },

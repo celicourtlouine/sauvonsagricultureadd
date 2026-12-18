@@ -102,32 +102,6 @@ export default function AccountMenu() {
   if (loading) {
     return <span className="text-[9px] normal-case" role="status">{t('account.loading')}</span>;
   }
-  if (sessionError) {
-    return (
-      <div ref={menuRef} className="relative">
-        <button
-          type="button"
-          aria-label={t('account.sessionError')}
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          onClick={() => setOpen((value) => !value)}
-          className="inline-flex items-center gap-1 rounded-full bg-background-50 px-2 py-2 text-primary-800"
-        >
-          <i className="ri-user-line text-sm" aria-hidden="true" />
-          <span className="text-[9px] sm:text-[11px] normal-case tracking-normal">{t('header.account')}</span>
-          <i className="ri-error-warning-line text-accent-700" aria-hidden="true" />
-        </button>
-        {open && (
-          <div role="dialog" aria-label={t('header.account')} className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-lg border border-background-200 bg-background-50 p-4 text-foreground-950 shadow-xl normal-case tracking-normal font-normal">
-            <p role="alert" className="text-sm">{t('account.sessionError')}</p>
-            <button type="button" onClick={() => { setOpen(false); setLoading(true); setRetry((value) => value + 1); }} className="mt-3 rounded-full border border-foreground-950/20 px-4 py-2 text-xs font-bold hover:border-primary-700">
-              {t('account.sessionRetry')}
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
   const name = session?.user.user_metadata.full_name.trim() || session?.user.email;
   const itemClass = 'flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-foreground-800 transition-colors hover:bg-background-100';
   return (
@@ -135,7 +109,7 @@ export default function AccountMenu() {
       <button
         ref={triggerRef}
         type="button"
-        aria-label={t(session ? 'header.account' : 'header.login')}
+        aria-label={t(sessionError ? 'account.sessionError' : session ? 'header.account' : 'header.login')}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => {
@@ -144,15 +118,23 @@ export default function AccountMenu() {
         }}
         className="inline-flex items-center justify-center rounded-full bg-background-50 p-1 text-primary-800 transition-colors hover:bg-primary-50"
       >
-        {session && hasAvatar ? (
+        {!sessionError && session && hasAvatar ? (
           <img src={`${AVATAR_URL}?image=1&v=${version}`} alt="" onError={() => { setHasAvatar(false); setPhotoError(true); }} className="h-7 w-7 rounded-full object-cover" />
         ) : (
           <span className="flex h-7 w-7 items-center justify-center"><i className="ri-user-line text-base" aria-hidden="true" /></span>
         )}
+        {sessionError && <i className="ri-error-warning-line pr-1 text-accent-700" aria-hidden="true" />}
       </button>
       {open && (
         <div role="dialog" aria-label={t('header.account')} className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-4rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-background-200 bg-background-50 text-foreground-950 shadow-xl normal-case tracking-normal font-normal">
-          {session ? (
+          {sessionError ? (
+            <div className="border-b border-background-200 px-4 py-3">
+              <p role="alert" className="text-sm">{t('account.sessionError')}</p>
+              <button type="button" onClick={() => { setOpen(false); setLoading(true); setRetry((value) => value + 1); }} className="mt-3 rounded-full border border-foreground-950/20 px-4 py-2 text-xs font-bold hover:border-primary-700">
+                {t('account.sessionRetry')}
+              </button>
+            </div>
+          ) : session ? (
             <>
               <div className="border-b border-background-200 px-4 py-3">
                 <p className="break-words text-sm font-semibold">{name}</p>
@@ -204,7 +186,7 @@ export default function AccountMenu() {
               {t('accountMenu.contact')}
             </Link>
           </div>
-          {session && (
+          {!sessionError && session && (
             <div className="border-t border-background-200">
               {logoutError && <p role="alert" className="px-4 pt-3 text-xs text-accent-800">{t('account.errGeneric')}</p>}
               <button type="button" disabled={busy} onClick={() => void signOut()} className={`${itemClass} disabled:opacity-60`}>

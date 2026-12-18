@@ -2,8 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLocale } from '@/hooks/useLocale';
 import { socialLinks } from '@/mocks/socialLinks';
-import ThemeToggle from '@/components/feature/ThemeToggle';
-import LanguageSwitch from '@/components/feature/LanguageSwitch';
 import HeaderSearch from '@/components/feature/HeaderSearch';
 import DonateDialog from '@/components/feature/DonateDialog';
 import useSiteIdentity from '@/hooks/useSiteIdentity';
@@ -14,25 +12,27 @@ import AccountMenu from '@/components/feature/AccountMenu';
 
 const navItems = [
   { key: 'nav.home', to: '/' },
-  { key: 'nav.economy', to: '/economie' },
-  { key: 'nav.environment', to: '/environnement' },
-  { key: 'nav.society', to: '/societe' },
-  { key: 'nav.productions', to: '/productions' },
+  { key: 'nav.news', to: '/actualites' },
+  { key: 'nav.interviews', to: '/entretiens' },
+  { key: 'nav.explainers', to: '/explicatifs' },
   { key: 'nav.opinions', to: '/opinions' },
-  { key: 'nav.columns', to: '/chroniques' },
+  { key: 'nav.portraits', to: '/portraits' },
+  { key: 'nav.reports', to: '/reportages' },
+  { key: 'nav.videos', to: '/videos' },
 ];
 
-const moreItems = [
-  { key: 'nav.about', to: '/a-propos' },
-  { key: 'nav.shop', to: '/nos-produits' },
-  { key: 'nav.ourVideos', to: '/videos' },
-  { key: 'nav.partners', to: '/partenaires' },
+const serviceItems = [
+  { key: 'nav.partnership', to: '/partenaires' },
+  { key: 'nav.store', to: '/nos-produits' },
 ];
+const moreItems = [...serviceItems, { key: 'nav.about', to: '/a-propos' }];
 
 export default function Header() {
   const [moreOpen, setMoreOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -92,6 +92,7 @@ export default function Header() {
 
   useEffect(() => {
     setMoreOpen(false);
+    setServicesOpen(false);
     setSearchOpen(false);
     setMobileOpen(false);
     setDonateOpen(false);
@@ -100,6 +101,7 @@ export default function Header() {
   useEffect(() => {
     if (!mobileOpen) return;
     setMobileMoreOpen(moreItems.some((item) => location.pathname.startsWith(item.to)));
+    setMobileServicesOpen(serviceItems.some((item) => location.pathname.startsWith(item.to)));
   }, [mobileOpen, location.pathname]);
 
   useEffect(() => {
@@ -117,10 +119,14 @@ export default function Header() {
     const handleClickOutside = (event: MouseEvent) => {
       if (moreRef.current && !moreRef.current.contains(event.target as Node)) {
         setMoreOpen(false);
+        setServicesOpen(false);
       }
     };
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoreOpen(false);
+      if (event.key === 'Escape') {
+        setMoreOpen(false);
+        setServicesOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleEscape);
@@ -148,11 +154,7 @@ export default function Header() {
               </>
             )}
           </span>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <div className="rounded-full bg-background-50"><ThemeToggle /></div>
-            <div className="rounded-full bg-background-50"><LanguageSwitch /></div>
-            <AccountMenu />
-          </div>
+          <AccountMenu />
         </div>
       </div>
       <div className="bg-background-50">
@@ -220,13 +222,13 @@ export default function Header() {
           <div ref={navTrackRef} className="relative flex items-center gap-0.5 min-w-0 flex-1">
             <ul
               onScroll={measureIndicator}
-              className="flex items-center gap-0.5 -ml-2 xl:-ml-3 font-label text-[12px] xl:text-[13px] font-bold tracking-[0.1em] xl:tracking-[0.12em] uppercase min-w-0 overflow-x-auto no-scrollbar"
+              className="flex items-center gap-0.5 -ml-1 xl:-ml-3 font-label text-[11px] xl:text-[12px] font-bold tracking-[0.06em] xl:tracking-[0.08em] uppercase min-w-0 overflow-x-auto no-scrollbar"
             >
               {navItems.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className={`group block px-2 xl:px-3 py-3.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`group block px-1 xl:px-2 py-3.5 whitespace-nowrap cursor-pointer transition-colors ${
                       isActive(item.to)
                         ? 'text-primary-800'
                         : 'text-primary-700 hover:text-primary-900'
@@ -257,7 +259,7 @@ export default function Header() {
                 onClick={() => setMoreOpen(!moreOpen)}
                 aria-expanded={moreOpen}
                 aria-haspopup="true"
-                className={`group px-2 xl:px-3 py-3.5 flex items-center gap-1 whitespace-nowrap cursor-pointer uppercase font-bold text-[12px] xl:text-[13px] tracking-[0.1em] xl:tracking-[0.12em] transition-colors ${
+                className={`group px-2 xl:px-3 py-3.5 flex items-center gap-1 whitespace-nowrap cursor-pointer uppercase font-bold text-[11px] xl:text-[12px] tracking-[0.06em] xl:tracking-[0.08em] transition-colors ${
                   moreOpen || moreActive
                     ? 'text-primary-800'
                     : 'text-primary-700 hover:text-primary-900'
@@ -281,16 +283,23 @@ export default function Header() {
               </button>
               {moreOpen && (
                 <div className="absolute right-0 top-full z-50 w-56 bg-background-50 shadow-xl border border-background-200 rounded-md py-2 normal-case tracking-normal">
-                  {moreItems.map((m) => (
+                  <button type="button" onClick={() => setServicesOpen((value) => !value)} aria-expanded={servicesOpen} className="flex w-full items-center justify-between px-5 py-2.5 text-left text-sm font-semibold text-foreground-900 hover:bg-primary-50 hover:text-primary-700">
+                    {t('nav.services')}
+                    <i className={servicesOpen ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'} aria-hidden="true" />
+                  </button>
+                  {servicesOpen && serviceItems.map((m) => (
                     <Link
                       key={m.to}
                       to={m.to}
                       onClick={() => setMoreOpen(false)}
-                      className="block px-5 py-2.5 text-sm font-semibold text-foreground-900 hover:bg-primary-50 hover:text-primary-700 cursor-pointer"
+                      className="block py-2.5 pl-8 pr-5 text-sm font-semibold text-foreground-900 hover:bg-primary-50 hover:text-primary-700 cursor-pointer"
                     >
                       {t(m.key)}
                     </Link>
                   ))}
+                  <Link to="/a-propos" onClick={() => setMoreOpen(false)} className="block px-5 py-2.5 text-sm font-semibold text-foreground-900 hover:bg-primary-50 hover:text-primary-700 cursor-pointer">
+                    {t('nav.about')}
+                  </Link>
                 </div>
               )}
             </div>
@@ -359,7 +368,7 @@ export default function Header() {
                           </span>
                           <span className="truncate">{t(item.key)}</span>
                         </span>
-                        <i className={`shrink-0 text-base ${active ? 'ri-check-line' : 'ri-arrow-right-s-line opacity-50'}`} />
+                        <i className={`shrink-0 text-base ${active ? 'ri-check-line' : 'ri-arrow-right-s-line opacity-50'}`} aria-hidden="true" />
                       </Link>
                     </li>
                   );
@@ -378,25 +387,37 @@ export default function Header() {
                 </button>
                 {mobileMoreOpen && (
                   <ul className="space-y-1 border-t border-background-200 p-1.5">
-                    {moreItems.map((item) => {
+                    <li>
+                      <button type="button" onClick={() => setMobileServicesOpen((value) => !value)} aria-expanded={mobileServicesOpen} className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-[13px] font-semibold text-foreground-900 hover:bg-background-200">
+                        {t('nav.services')}
+                        <i className={mobileServicesOpen ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'} aria-hidden="true" />
+                      </button>
+                    </li>
+                    {mobileServicesOpen && serviceItems.map((item) => {
                       const active = isActive(item.to);
                       return (
                         <li key={item.to} className="w-full">
                           <Link
                             to={item.to}
                             onClick={() => setMobileOpen(false)}
-                            className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+                            className={`flex w-full items-center justify-between gap-2 rounded-md py-2.5 pl-7 pr-3 text-[13px] font-semibold transition-colors cursor-pointer ${
                               active
                                 ? 'bg-accent-100 text-accent-900'
                                 : 'text-foreground-900 hover:bg-background-200'
                             }`}
                           >
                             <span className="truncate">{t(item.key)}</span>
-                            <i className="ri-arrow-right-s-line shrink-0 text-base text-foreground-400" />
+                            <i className="ri-arrow-right-s-line shrink-0 text-base text-foreground-400" aria-hidden="true" />
                           </Link>
                         </li>
                       );
                     })}
+                    <li>
+                      <Link to="/a-propos" onClick={() => setMobileOpen(false)} className={`flex w-full items-center justify-between rounded-md px-3 py-2.5 text-[13px] font-semibold ${isActive('/a-propos') ? 'bg-accent-100 text-accent-900' : 'text-foreground-900 hover:bg-background-200'}`}>
+                        {t('nav.about')}
+                        <i className="ri-arrow-right-s-line text-base text-foreground-400" aria-hidden="true" />
+                      </Link>
+                    </li>
                   </ul>
                 )}
               </div>
