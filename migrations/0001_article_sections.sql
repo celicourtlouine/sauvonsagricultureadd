@@ -32,7 +32,7 @@ CREATE TABLE articles_new (
   id TEXT PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
   section TEXT NOT NULL DEFAULT 'actualites'
-    CHECK (section IN ('actualites', 'entretiens', 'explicatifs', 'portraits', 'economie', 'environnement', 'societe', 'productions', 'opinions', 'chroniques', 'reportages')),
+    CHECK (section IN ('actualites', 'entretiens', 'explicatifs', 'portraits', 'opinions', 'reportages')),
   title_fr TEXT NOT NULL, title_en TEXT,
   excerpt_fr TEXT NOT NULL DEFAULT '', excerpt_en TEXT,
   body_fr TEXT NOT NULL DEFAULT '', body_en TEXT,
