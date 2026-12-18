@@ -9,6 +9,7 @@ import useTodayLabel from '@/hooks/useTodayLabel';
 import useWeather from '@/hooks/useWeather';
 import { BRAND_LOGO_URL } from '@/lib/platformServices';
 import AccountMenu from '@/components/feature/AccountMenu';
+import NotificationsMenu from '@/components/feature/NotificationsMenu';
 
 const navItems = [
   { key: 'nav.home', to: '/' },
@@ -154,7 +155,10 @@ export default function Header() {
               </>
             )}
           </span>
-          <AccountMenu />
+          <div className="relative flex shrink-0 items-center gap-2">
+            <NotificationsMenu />
+            <AccountMenu />
+          </div>
         </div>
       </div>
       <div className="bg-background-50">

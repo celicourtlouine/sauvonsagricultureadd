@@ -40,6 +40,17 @@ export default {
   'accountMenu.darkMode': 'Mode sombre',
   'accountMenu.contact': 'Contactez-nous',
 
+  'notifications.title': 'Notifications',
+  'notifications.loading': 'Chargement des notifications…',
+  'notifications.loginHint': 'Connectez-vous avec votre adresse abonnée à l’infolettre pour voir les articles récents.',
+  'notifications.subscribeHint': 'Inscrivez l’adresse de votre compte à l’infolettre pour voir les articles récents.',
+  'notifications.subscribe': 'S’inscrire à l’infolettre',
+  'notifications.subscribing': 'Inscription en cours…',
+  'notifications.subscribeError': 'Impossible de vous inscrire à l’infolettre. Réessayez.',
+  'notifications.error': 'Impossible de charger les notifications.',
+  'notifications.retry': 'Réessayer',
+  'notifications.empty': 'Aucun article récent pour le moment.',
+
   'search.title': 'Recherche',
   'search.placeholder': 'Rechercher un article, un auteur, une vidéo…',
   'search.placeholderShort': 'Rechercher…',

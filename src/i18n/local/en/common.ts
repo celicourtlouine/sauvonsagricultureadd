@@ -40,6 +40,17 @@ export default {
   'accountMenu.darkMode': 'Dark mode',
   'accountMenu.contact': 'Contact us',
 
+  'notifications.title': 'Notifications',
+  'notifications.loading': 'Loading notifications…',
+  'notifications.loginHint': 'Sign in with your newsletter email address to see recent articles.',
+  'notifications.subscribeHint': 'Subscribe your account email address to the newsletter to see recent articles.',
+  'notifications.subscribe': 'Subscribe to the newsletter',
+  'notifications.subscribing': 'Subscribing…',
+  'notifications.subscribeError': 'Unable to subscribe to the newsletter. Please try again.',
+  'notifications.error': 'Unable to load notifications.',
+  'notifications.retry': 'Try again',
+  'notifications.empty': 'No recent articles at the moment.',
+
   'search.title': 'Search',
   'search.placeholder': 'Search a story, an author, a video…',
   'search.placeholderShort': 'Search…',

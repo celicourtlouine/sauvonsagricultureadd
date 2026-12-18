@@ -1,4 +1,5 @@
 import type { D1Database, PagesFunction } from '../_types';
+import { activateNewsletterSubscription } from '../_newsletter';
 
 interface Env {
   DB: D1Database;
@@ -29,13 +30,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }
 
   try {
-    await context.env.DB.prepare(
-      `INSERT INTO newsletter_subscriptions (id, email, status, frequency, interests)
-       VALUES (?, ?, 'active', 'weekly', '[]')
-       ON CONFLICT(email) DO UPDATE SET status = 'active', unsubscribed_at = NULL`
-    )
-      .bind(crypto.randomUUID(), email)
-      .run();
+    await activateNewsletterSubscription(context.env.DB, email);
 
     return Response.json({ success: true });
   } catch (error) {
