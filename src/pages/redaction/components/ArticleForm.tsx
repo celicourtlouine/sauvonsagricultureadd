@@ -56,6 +56,7 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [loading, setLoading] = useState(Boolean(articleId));
+  const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -64,11 +65,13 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
     if (!articleId) return;
     let active = true;
     setLoading(true);
+    setLoadError('');
 
     const load = async () => {
       try {
         const row = await fetchArticleById(articleId);
-        if (!active || !row) return;
+        if (!active) return;
+        if (!row) throw new Error('Cet article est introuvable ou a été supprimé. Revenez à la liste pour créer un nouvel article.');
         setOriginalSection(row.section);
         setDraft({
           slug: row.slug,
@@ -89,7 +92,7 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
         const url = await articleImageUrl(row);
         if (active && url) setPreview(url);
       } catch (caught) {
-        if (active) setError(caught instanceof Error ? caught.message : 'Article introuvable.');
+        if (active) setLoadError(caught instanceof Error ? caught.message : 'Impossible de charger l’article.');
       } finally {
         if (active) setLoading(false);
       }
@@ -196,6 +199,19 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
           <i className="ri-loader-4-line" />
         </span>
         Ouverture de l’article…
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mt-6">
+        <p role="alert" className="border-l-2 border-accent-600 bg-accent-50 px-3 py-2 text-sm text-accent-800">
+          {loadError}
+        </p>
+        <button type="button" onClick={onCancel} className="mt-4 border border-foreground-950/20 px-4 py-2.5 font-label text-[11px] font-extrabold uppercase tracking-[0.14em] text-foreground-700 hover:border-foreground-950/40">
+          Retour à la liste
+        </button>
       </div>
     );
   }
