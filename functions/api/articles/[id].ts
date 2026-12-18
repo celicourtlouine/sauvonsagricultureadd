@@ -206,11 +206,16 @@ export const onRequestDelete: PagesFunction<Env> = async (context) => {
     if (!canEdit(row, authorization.user.id, authorization.profile.role)) {
       return Response.json({ error: 'Suppression de cet article interdite.' }, { status: 403 });
     }
-    await context.env.DB.prepare(
-      'UPDATE articles SET is_deleted = 1, updated_at = ? WHERE id = ?',
+    const { results } = await context.env.DB.prepare(
+      `DELETE FROM articles
+       WHERE id = ? AND is_deleted = 0 AND (? = 'chef' OR author_id = ?)
+       RETURNING id`,
     )
-      .bind(new Date().toISOString(), id)
-      .run();
+      .bind(id, authorization.profile.role, authorization.user.id)
+      .all();
+    if (results.length === 0) {
+      return Response.json({ error: 'L’article a changé. Actualisez la liste et réessayez.' }, { status: 409 });
+    }
     return Response.json({ success: true });
   } catch (error) {
     console.error('Échec de suppression de l’article dans D1', error);

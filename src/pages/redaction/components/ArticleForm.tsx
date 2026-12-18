@@ -169,7 +169,7 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
           saved = true;
         } catch (caught) {
           const message = caught instanceof Error ? caught.message : '';
-          if (message.includes('duplicate key') || message.includes('articles_slug_key')) {
+          if (!articleId && (message === 'ARTICLE_SLUG_EXISTS' || message.includes('duplicate key') || message.includes('articles_slug_key'))) {
             attempt += 1;
           } else {
             throw caught;

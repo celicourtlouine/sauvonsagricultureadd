@@ -191,7 +191,7 @@ export default function ArticleList({
               {isReportageMode ? 'Supprimer ce photo-reportage ?' : 'Supprimer cet article ?'}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-foreground-600">
-              « {pendingDelete.title_fr} » sera définitivement retiré du site. Cette action est irréversible.
+              « {pendingDelete.title_fr} », ses commentaires et leurs réponses seront définitivement supprimés de la base de données. Cette action est irréversible.
             </p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
               <button

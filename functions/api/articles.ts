@@ -237,6 +237,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     );
   } catch (error) {
     console.error('Échec de création de l’article dans D1', error);
+    if (error instanceof Error && /UNIQUE constraint failed:\s*articles\.slug\b/i.test(error.message)) {
+      return Response.json({ error: 'ARTICLE_SLUG_EXISTS' }, { status: 409 });
+    }
     return Response.json({ error: 'Impossible de créer l’article.' }, { status: 500 });
   }
 };
