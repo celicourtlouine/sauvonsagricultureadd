@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
+import { constants, DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
 const schema = readFileSync('schema_d1.sql', 'utf8').replace(
@@ -25,13 +25,13 @@ function setup() {
   return db;
 }
 
-test('reclassifies old articles while preserving comments and their triggers', () => {
+test('preserves old article sections, comments and their triggers', () => {
   const db = setup();
   assert.throws(() => db.exec("INSERT INTO articles (id, slug, section, title_fr) VALUES ('before', 'before', 'entretiens', 'Avant')"), /CHECK constraint failed/);
   db.exec('BEGIN');
   db.exec(migration);
   db.exec('COMMIT');
-  assert.equal(db.prepare("SELECT section FROM articles WHERE id = 'a1'").get().section, 'actualites');
+  assert.equal(db.prepare("SELECT section FROM articles WHERE id = 'a1'").get().section, 'economie');
   assert.equal(db.prepare("SELECT section FROM articles WHERE id = 'a2'").get().section, 'opinions');
   assert.equal(db.prepare("SELECT comment_count FROM articles WHERE id = 'a1'").get().comment_count, 2);
   assert.equal(db.prepare("SELECT parent_comment_id FROM article_comments WHERE id = 'c2'").get().parent_comment_id, 'c1');
@@ -51,4 +51,27 @@ test('aborts before modifying articles when another table references them', () =
   assert.equal(db.prepare("SELECT section FROM articles WHERE id = 'a1'").get().section, 'economie');
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM article_comments').get().count, 2);
   db.close();
+});
+
+test('migrates with D1-style restrictions on the internal Cloudflare table', () => {
+  const db = setup();
+  db.exec('CREATE TABLE _cf_KV (key TEXT PRIMARY KEY)');
+  db.setAuthorizer((action, pragma, table) =>
+    action === constants.SQLITE_PRAGMA && pragma === 'foreign_key_list' && table === '_cf_KV'
+      ? constants.SQLITE_DENY
+      : constants.SQLITE_OK,
+  );
+  try {
+    db.exec('BEGIN');
+    db.exec(migration);
+    db.exec('COMMIT');
+    const insert = db.prepare('INSERT INTO articles (id, slug, section, title_fr) VALUES (?, ?, ?, ?)');
+    for (const section of ['actualites', 'entretiens', 'explicatifs', 'opinions', 'portraits', 'reportages']) {
+      insert.run(section, section, section, section);
+    }
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM article_comments').get().count, 2);
+    assert.equal(db.prepare('PRAGMA foreign_key_check').all().length, 0);
+  } finally {
+    db.close();
+  }
 });

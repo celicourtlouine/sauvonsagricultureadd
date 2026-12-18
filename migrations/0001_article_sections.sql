@@ -4,7 +4,7 @@ CREATE TABLE migration_section_guard (ok INTEGER NOT NULL CHECK (ok = 1));
 INSERT INTO migration_section_guard (ok)
 SELECT 0
 FROM sqlite_schema AS s, pragma_foreign_key_list(s.name) AS fk
-WHERE s.type = 'table'
+WHERE s.type = 'table' AND s.name <> '_cf_KV'
   AND ((fk."table" = 'articles' AND s.name <> 'article_comments')
     OR (fk."table" = 'article_comments' AND s.name <> 'article_comments'))
 LIMIT 1;
@@ -46,8 +46,7 @@ CREATE TABLE articles_new (
   published_at TEXT, is_deleted INTEGER DEFAULT 0
 );
 INSERT INTO articles_new
-SELECT id, slug,
-  CASE WHEN section IN ('economie', 'environnement', 'societe', 'productions') THEN 'actualites' ELSE section END,
+SELECT id, slug, section,
   title_fr, title_en, excerpt_fr, excerpt_en, body_fr, body_en, author,
   image_path, image_url, read_time, status, gallery, view_count, comment_count,
   author_id, created_at, updated_at, published_at, is_deleted
