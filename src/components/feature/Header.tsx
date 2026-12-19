@@ -272,13 +272,13 @@ export default function Header() {
             <ul
               ref={navMeasureRef}
               aria-hidden="true"
-              className="pointer-events-none invisible fixed left-0 top-0 flex w-max items-center gap-[1cm] font-label text-[11px] 2xl:text-[12px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
+              className="pointer-events-none invisible fixed left-0 top-0 flex w-max items-center gap-[1cm] font-label text-[12px] 2xl:text-[13px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
             >
               {navItems.map((item) => <li key={item.to}>{t(item.key)}</li>)}
             </ul>
             <ul
               ref={navListRef}
-              className="flex shrink-0 items-center gap-[1cm] font-label text-[11px] 2xl:text-[12px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
+              className="flex shrink-0 items-center gap-[1cm] font-label text-[12px] 2xl:text-[13px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
             >
               {visibleNavItems.map((item) => (
                 <li key={item.to}>
@@ -315,7 +315,7 @@ export default function Header() {
                 onClick={() => setMoreOpen(!moreOpen)}
                 aria-expanded={moreOpen}
                 aria-haspopup="true"
-                className={`group pr-2 2xl:pr-3 py-3.5 flex items-center gap-1 whitespace-nowrap cursor-pointer uppercase font-bold text-[11px] 2xl:text-[12px] tracking-[0.06em] 2xl:tracking-[0.08em] transition-colors ${
+                className={`group pr-2 2xl:pr-3 py-3.5 flex items-center gap-1 whitespace-nowrap cursor-pointer uppercase font-bold text-[12px] 2xl:text-[13px] tracking-[0.06em] 2xl:tracking-[0.08em] transition-colors ${
                   moreOpen || moreActive
                     ? 'text-primary-800'
                     : 'text-primary-700 hover:text-primary-900'
