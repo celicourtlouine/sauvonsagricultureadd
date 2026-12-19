@@ -435,7 +435,7 @@ export default function AboutPage() {
                   <button
                     type="button"
                     onClick={() => setDonateOpen(true)}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-6 py-3 font-label text-[10px] font-extrabold uppercase tracking-[0.16em] text-black transition-colors hover:bg-accent-400"
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-6 py-3 font-label text-[10px] font-extrabold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent-400"
                   >
                     <span className="flex h-4 w-4 items-center justify-center">
                       <i className="ri-hand-heart-line" aria-hidden="true" />

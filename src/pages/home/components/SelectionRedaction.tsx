@@ -57,7 +57,7 @@ export default function SelectionRedaction({ articles, loading }: Props) {
                   title={tr(lead.title)}
                   className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-700"
                 />
-                <span className="absolute top-0 left-0 bg-accent-500 text-foreground-950 font-label text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.18em] px-3 py-1.5">
+                <span className="absolute top-0 left-0 bg-accent-500 text-white font-label text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.18em] px-3 py-1.5">
                   {tr(lead.topic)}
                 </span>
               </div>

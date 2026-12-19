@@ -52,7 +52,7 @@ export default function PartnerForm() {
   };
 
   const inputClass =
-    'w-full box-border px-3.5 py-2.5 rounded-md border border-background-300 bg-background-50 text-sm text-foreground-950 outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-200';
+    'w-full box-border px-3.5 py-2.5 rounded-md border border-background-300 bg-background-50 text-sm text-foreground-950 outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-700';
   const labelClass = 'block mb-1.5 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-foreground-600';
 
   return (
@@ -130,7 +130,7 @@ export default function PartnerForm() {
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="w-full sm:w-auto whitespace-nowrap px-6 py-2.5 rounded-full bg-accent-500 text-black font-label text-[11px] font-extrabold uppercase tracking-[0.14em] hover:bg-accent-400 transition-colors cursor-pointer disabled:opacity-60"
+          className="w-full sm:w-auto whitespace-nowrap px-6 py-2.5 rounded-full bg-accent-500 text-white font-label text-[11px] font-extrabold uppercase tracking-[0.14em] hover:bg-accent-400 transition-colors cursor-pointer disabled:opacity-60"
         >
           {status === 'loading' ? t('partnersPage.form.sending') : t('partnersPage.form.submit')}
         </button>
@@ -139,7 +139,7 @@ export default function PartnerForm() {
       {status === 'success' && (
         <p className="mt-3 text-sm font-semibold text-primary-700">{t('partnersPage.form.success')}</p>
       )}
-      {status === 'error' && <p className="mt-3 text-sm text-accent-800">{formError}</p>}
+      {status === 'error' && <p role="alert" className="mt-3 text-sm text-accent-800">{formError}</p>}
     </form>
   );
 }

@@ -98,7 +98,7 @@ export default function DonateDialog({ open, onClose }: Props) {
         <p className="mt-3 text-sm leading-relaxed text-foreground-700">{t('footer.donate.intro')}</p>
 
         {sent ? (
-          <div className="mt-6 rounded-md border border-primary-200 bg-primary-50 p-5">
+          <div className="mt-6 rounded-md border border-primary-700 bg-primary-50 p-5">
             <span className="w-11 h-11 rounded-full bg-background-50 text-primary-700 flex items-center justify-center text-xl">
               <i className="ri-heart-3-line" />
             </span>
@@ -211,7 +211,7 @@ export default function DonateDialog({ open, onClose }: Props) {
 
               <a
                 href={MONCASH_USSD}
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-3 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] text-foreground-950 hover:bg-accent-400 cursor-pointer transition-colors"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-3 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] text-white hover:bg-accent-400 cursor-pointer transition-colors"
               >
                 <i className="ri-phone-line" /> {t('footer.donate.ussd')}
               </a>

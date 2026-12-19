@@ -42,7 +42,7 @@ export default function Chroniques() {
                 <span className="font-label text-[11px] uppercase tracking-[0.2em] font-extrabold text-accent-700">
                   {tr(article.topic)}
                 </span>
-                <span className="mt-2 flex w-7 h-7 items-center justify-center text-2xl text-primary-200">
+                <span className="mt-2 flex w-7 h-7 items-center justify-center text-2xl text-primary-700">
                   <i className="ri-double-quotes-l" />
                 </span>
                 <h3 className="font-heading font-bold text-lg md:text-xl leading-snug group-hover:text-primary-700 transition-colors">

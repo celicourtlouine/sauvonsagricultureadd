@@ -558,7 +558,7 @@ export default function AboutEditor() {
       )}
 
       {!hasSavedPage && (
-        <div className="mt-5 border-l-2 border-accent-600 bg-accent-50 px-3 py-2.5 text-sm leading-relaxed text-accent-900">
+        <div className="warning-colors mt-5 border-l-2 border-accent-600 bg-accent-50 px-3 py-2.5 text-sm leading-relaxed text-accent-900">
           <p className="font-label text-[10px] font-extrabold uppercase tracking-[0.16em]">
             Première modification
           </p>
@@ -616,7 +616,7 @@ export default function AboutEditor() {
                     {group.fields && (
                       <div className={`space-y-3.5 ${group.label ? 'mt-3' : ''}`}>
                         {group.key === 'team-contact' && !contactReady && (
-                          <p className="border-l-2 border-accent-600 bg-accent-50 px-3 py-2 text-[11px] leading-relaxed text-accent-800">
+                          <p className="warning-colors border-l-2 border-accent-600 bg-accent-50 px-3 py-2 text-[11px] leading-relaxed text-accent-800">
                             Ce bloc s’affiche déjà sur la page avec son contenu de départ. Les textes
                             saisis ici seront enregistrés dès que les champs de contact seront
                             activés dans le Backend.

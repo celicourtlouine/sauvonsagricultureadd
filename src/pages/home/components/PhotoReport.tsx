@@ -86,7 +86,7 @@ export default function PhotoReport() {
           >
             <div className="lg:col-span-4 order-2 lg:order-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-block bg-accent-500 text-foreground-950 font-label text-[10px] font-extrabold uppercase tracking-[0.2em] px-2.5 py-1">
+                <span className="inline-block bg-accent-500 text-white font-label text-[10px] font-extrabold uppercase tracking-[0.2em] px-2.5 py-1">
                   {t('section.photo.subtitle')}
                 </span>
                 {total > 1 && (

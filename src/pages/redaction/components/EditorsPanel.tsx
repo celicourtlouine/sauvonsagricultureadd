@@ -92,7 +92,7 @@ export default function EditorsPanel({ currentUserId }: Props) {
             type="button"
             disabled={busyId === row.user_id}
             onClick={() => void act(row.user_id, 'block')}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap border border-foreground-950/25 px-3 py-1.5 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-foreground-700 transition-colors hover:border-accent-600 hover:text-accent-700 disabled:opacity-60 cursor-pointer"
+            className="warning-colors inline-flex items-center gap-1.5 whitespace-nowrap border border-foreground-950/25 px-3 py-1.5 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-foreground-700 transition-colors hover:border-accent-600 hover:text-accent-700 disabled:opacity-60 cursor-pointer"
           >
             <i className="ri-forbid-line" /> Retirer l’accès
           </button>
@@ -102,7 +102,7 @@ export default function EditorsPanel({ currentUserId }: Props) {
             type="button"
             disabled={busyId === row.user_id}
             onClick={() => void act(row.user_id, 'block')}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap border border-foreground-950/25 px-3 py-1.5 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-foreground-700 transition-colors hover:border-accent-600 hover:text-accent-700 disabled:opacity-60 cursor-pointer"
+            className="warning-colors inline-flex items-center gap-1.5 whitespace-nowrap border border-foreground-950/25 px-3 py-1.5 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-foreground-700 transition-colors hover:border-accent-600 hover:text-accent-700 disabled:opacity-60 cursor-pointer"
           >
             <i className="ri-close-line" /> Refuser
           </button>
@@ -113,7 +113,7 @@ export default function EditorsPanel({ currentUserId }: Props) {
             disabled={busyId === row.user_id}
             onClick={() => void act(row.user_id, 'remove')}
             title="Supprimer le compte de la rédaction"
-            className="inline-flex h-8 w-8 items-center justify-center border border-foreground-950/15 text-foreground-500 transition-colors hover:border-accent-600 hover:text-accent-700 disabled:opacity-60 cursor-pointer"
+            className="warning-colors inline-flex h-8 w-8 items-center justify-center border border-foreground-950/15 text-foreground-500 transition-colors hover:border-accent-600 hover:text-accent-700 disabled:opacity-60 cursor-pointer"
           >
             <i className="ri-delete-bin-line" />
           </button>

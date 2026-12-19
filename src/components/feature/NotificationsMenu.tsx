@@ -147,7 +147,6 @@ export default function NotificationsMenu() {
           {state.status === 'login' && (
             <div className="px-4 py-4 text-sm">
               <p>{t('notifications.loginHint')}</p>
-              <Link to="/compte" onClick={() => setOpen(false)} className="mt-3 inline-block font-bold text-primary-700 underline">{t('header.login')}</Link>
             </div>
           )}
           {state.status === 'subscribe' && (

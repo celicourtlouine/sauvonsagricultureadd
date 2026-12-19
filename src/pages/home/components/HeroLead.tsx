@@ -77,7 +77,7 @@ export default function HeroLead({ articles, loading }: Props) {
               <div className="max-w-4xl border border-background-50/15 dark:border-background-950/15 bg-foreground-950/35 dark:bg-background-50/35 backdrop-blur-md p-5 md:p-8">
                 <div className="flex items-center gap-3">
                   <span className="w-8 md:w-10 h-[3px] bg-accent-500" />
-                  <span className="inline-block bg-accent-500 text-foreground-950 font-label text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.22em] px-3 py-1.5">
+                  <span className="inline-block bg-accent-500 text-white font-label text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.22em] px-3 py-1.5">
                     {tr(lead.topic)}
                   </span>
                 </div>

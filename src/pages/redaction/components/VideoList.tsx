@@ -169,7 +169,7 @@ export default function VideoList({
                       <button
                         type="button"
                         onClick={() => setPendingDelete(video)}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap border border-foreground-950/20 px-3 py-2 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-accent-700 transition-colors hover:border-accent-600 hover:bg-accent-50 cursor-pointer"
+                        className="warning-colors inline-flex items-center gap-1.5 whitespace-nowrap border border-foreground-950/20 px-3 py-2 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-accent-700 transition-colors hover:border-accent-600 hover:bg-accent-50 cursor-pointer"
                       >
                         <span className="flex h-4 w-4 items-center justify-center">
                           <i className="ri-delete-bin-line" />
@@ -209,7 +209,7 @@ export default function VideoList({
                   onDelete(pendingDelete.id);
                   setPendingDelete(null);
                 }}
-                className="whitespace-nowrap bg-accent-700 px-4 py-2.5 font-label text-[11px] font-extrabold uppercase tracking-[0.14em] text-background-50 transition-colors hover:bg-accent-800 cursor-pointer"
+                className="warning-colors whitespace-nowrap bg-accent-700 px-4 py-2.5 font-label text-[11px] font-extrabold uppercase tracking-[0.14em] text-background-50 transition-colors hover:bg-accent-800 cursor-pointer"
               >
                 Supprimer définitivement
               </button>

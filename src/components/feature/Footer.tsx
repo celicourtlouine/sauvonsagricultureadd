@@ -46,7 +46,7 @@ export default function Footer() {
 
   return (
     <footer className="relative bg-foreground-950 text-background-200 dark:bg-background-100 dark:text-foreground-600">
-      <div className="h-[2px] w-full bg-accent-500/70" aria-hidden="true" />
+      <div className="h-[2px] w-full bg-accent-500" aria-hidden="true" />
 
       <div className="site-gutter px-4 md:px-8 pt-9 md:pt-10 pb-7">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-8 sm:gap-y-0 sm:divide-x divide-foreground-800/80 dark:divide-background-300">
@@ -55,7 +55,7 @@ export default function Footer() {
               <h4 className="font-label text-[11px] uppercase tracking-[0.22em] text-accent-500 font-bold">
                 {c.title}
               </h4>
-              <span className="mt-2.5 mb-3.5 h-[2px] w-7 rounded-full bg-accent-500/60" aria-hidden="true" />
+              <span className="mt-2.5 mb-3.5 h-[2px] w-7 rounded-full bg-accent-500" aria-hidden="true" />
               <ul className="space-y-2 text-sm">
                 {c.links.map((l) => (
                   <li key={l.label}>
@@ -84,7 +84,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               aria-label={s.label}
               title={s.label}
-              className="w-9 h-9 rounded-full border border-foreground-700 dark:border-background-400 flex items-center justify-center text-sm text-background-300 dark:text-foreground-700 hover:bg-accent-500 hover:text-foreground-950 dark:hover:text-background-50 hover:border-accent-500 cursor-pointer transition-colors"
+              className="w-9 h-9 rounded-full border border-foreground-700 dark:border-background-400 flex items-center justify-center text-sm text-background-300 dark:text-foreground-700 hover:bg-accent-500 hover:text-white hover:border-accent-500 cursor-pointer transition-colors"
             >
               <i className={s.icon} />
             </a>

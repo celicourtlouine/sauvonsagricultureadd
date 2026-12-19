@@ -123,7 +123,7 @@ export default function AccountMenu() {
         ) : (
           <span className="flex h-7 w-7 items-center justify-center"><i className="ri-user-line text-base" aria-hidden="true" /></span>
         )}
-        {sessionError && <i className="ri-error-warning-line pr-1 text-accent-700" aria-hidden="true" />}
+        {sessionError && <i className="warning-colors ri-error-warning-line pr-1 text-accent-700" aria-hidden="true" />}
       </button>
       {open && (
         <div role="dialog" aria-label={t('header.account')} className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-4rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-background-200 bg-background-50 text-foreground-950 shadow-xl normal-case tracking-normal font-normal">

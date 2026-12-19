@@ -7,6 +7,7 @@
   --font-heading: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-body: 'Newsreader', 'Iowan Old Style', Georgia, serif;
   --font-label: 'Newsreader', Georgia, serif;
+  --brand-green: 0.5197518278 0.1768582542 142.4953388878;
 
   --background-50: 1 0 0;
   --background-100: 0.975 0.008 95;
@@ -23,26 +24,26 @@
   --primary-50: 0.97 0.026 142.53;
   --primary-100: 0.936 0.05 142.53;
   --primary-200: 0.876 0.084 142.53;
-  --primary-300: 0.79 0.122 142.53;
-  --primary-400: 0.66 0.158 142.53;
-  --primary-500: 0.575 0.1755 142.53;
-  --primary-600: 0.545 0.177 142.53;
-  --primary-700: 0.5197 0.17701 142.53;
-  --primary-800: 0.44 0.152 142.53;
-  --primary-900: 0.35 0.115 142.53;
-  --primary-950: 0.26 0.08 142.53;
+  --primary-300: var(--brand-green);
+  --primary-400: var(--brand-green);
+  --primary-500: var(--brand-green);
+  --primary-600: var(--brand-green);
+  --primary-700: var(--brand-green);
+  --primary-800: var(--brand-green);
+  --primary-900: var(--brand-green);
+  --primary-950: var(--brand-green);
 
-  --accent-50: 0.98 0.025 70;
-  --accent-100: 0.95 0.06 70;
-  --accent-200: 0.9 0.1 68;
-  --accent-300: 0.85 0.14 66;
-  --accent-400: 0.8 0.16 64;
-  --accent-500: 0.76 0.17 63;
-  --accent-600: 0.68 0.16 58;
-  --accent-700: 0.58 0.14 52;
-  --accent-800: 0.47 0.11 50;
-  --accent-900: 0.37 0.08 48;
-  --accent-950: 0.26 0.06 48;
+  --accent-50: var(--primary-50);
+  --accent-100: var(--primary-100);
+  --accent-200: var(--primary-200);
+  --accent-300: var(--brand-green);
+  --accent-400: var(--brand-green);
+  --accent-500: var(--brand-green);
+  --accent-600: var(--brand-green);
+  --accent-700: var(--brand-green);
+  --accent-800: var(--brand-green);
+  --accent-900: var(--brand-green);
+  --accent-950: var(--brand-green);
 
   --secondary-50: 0.97 0.012 120;
   --secondary-100: 0.93 0.02 120;
@@ -97,26 +98,26 @@
   --primary-50: 0.24 0.055 142.53;
   --primary-100: 0.29 0.075 142.53;
   --primary-200: 0.36 0.1 142.53;
-  --primary-300: 0.45 0.13 142.53;
-  --primary-400: 0.52 0.16 142.53;
-  --primary-500: 0.6 0.178 142.53;
-  --primary-600: 0.66 0.18 142.53;
-  --primary-700: 0.72 0.175 142.53;
-  --primary-800: 0.8 0.135 142.53;
-  --primary-900: 0.87 0.09 142.53;
-  --primary-950: 0.93 0.05 142.53;
+  --primary-300: var(--brand-green);
+  --primary-400: var(--brand-green);
+  --primary-500: var(--brand-green);
+  --primary-600: var(--brand-green);
+  --primary-700: var(--brand-green);
+  --primary-800: var(--brand-green);
+  --primary-900: var(--brand-green);
+  --primary-950: var(--brand-green);
 
-  --accent-50: 0.24 0.06 55;
-  --accent-100: 0.3 0.08 55;
-  --accent-200: 0.38 0.1 55;
-  --accent-300: 0.5 0.13 58;
-  --accent-400: 0.65 0.15 60;
-  --accent-500: 0.79 0.17 63;
-  --accent-600: 0.84 0.15 66;
-  --accent-700: 0.88 0.12 68;
-  --accent-800: 0.92 0.09 70;
-  --accent-900: 0.95 0.06 72;
-  --accent-950: 0.97 0.03 74;
+  --accent-50: var(--primary-50);
+  --accent-100: var(--primary-100);
+  --accent-200: var(--primary-200);
+  --accent-300: var(--brand-green);
+  --accent-400: var(--brand-green);
+  --accent-500: var(--brand-green);
+  --accent-600: var(--brand-green);
+  --accent-700: var(--brand-green);
+  --accent-800: var(--brand-green);
+  --accent-900: var(--brand-green);
+  --accent-950: var(--brand-green);
 
   --secondary-50: 0.24 0.02 120;
   --secondary-100: 0.3 0.022 120;
@@ -129,6 +130,27 @@
   --secondary-800: 0.89 0.025 120;
   --secondary-900: 0.94 0.02 120;
   --secondary-950: 0.97 0.014 120;
+}
+
+/* Les alertes conservent leur palette distincte. */
+[role="alert"],
+.warning-colors {
+  --accent-50: 0.98 0.025 70;
+  --accent-200: 0.9 0.1 68;
+  --accent-600: 0.68 0.16 58;
+  --accent-700: 0.58 0.14 52;
+  --accent-800: 0.47 0.11 50;
+  --accent-900: 0.37 0.08 48;
+}
+
+.dark [role="alert"],
+.dark .warning-colors {
+  --accent-50: 0.24 0.06 55;
+  --accent-200: 0.38 0.1 55;
+  --accent-600: 0.84 0.15 66;
+  --accent-700: 0.88 0.12 68;
+  --accent-800: 0.92 0.09 70;
+  --accent-900: 0.95 0.06 72;
 }
 
 body {

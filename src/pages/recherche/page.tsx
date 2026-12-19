@@ -202,7 +202,7 @@ export default function SearchPage() {
                           />
                           <span className="absolute inset-0 bg-foreground-950/15 group-hover:bg-foreground-950/30 transition-colors" />
                           <span className="absolute inset-0 flex items-center justify-center">
-                            <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-background-50/92 text-primary-800 flex items-center justify-center text-xl md:text-2xl group-hover:bg-accent-500 group-hover:text-foreground-950 transition-colors">
+                            <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-background-50/92 text-primary-800 flex items-center justify-center text-xl md:text-2xl group-hover:bg-accent-500 group-hover:text-white transition-colors">
                               <i className="ri-play-fill" />
                             </span>
                           </span>

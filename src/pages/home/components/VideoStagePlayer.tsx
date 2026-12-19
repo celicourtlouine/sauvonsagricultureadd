@@ -46,7 +46,7 @@ export default function VideoStagePlayer({
             className="absolute inset-0 h-full w-full object-cover object-center opacity-35"
           />
           <div className="relative flex flex-col items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-500 text-foreground-950 text-2xl">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-500 text-white text-2xl">
               <i className="ri-youtube-line" />
             </span>
             <p className="max-w-md font-label text-[11px] uppercase tracking-[0.16em] text-background-100">
@@ -56,7 +56,7 @@ export default function VideoStagePlayer({
               href={youtubeWatchUrl(youtubeId)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-4 py-2 font-label text-[11px] font-extrabold uppercase tracking-[0.14em] text-foreground-950 transition-colors hover:bg-accent-400 cursor-pointer"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-4 py-2 font-label text-[11px] font-extrabold uppercase tracking-[0.14em] text-white transition-colors hover:bg-accent-400 cursor-pointer"
             >
               <span className="flex h-4 w-4 items-center justify-center">
                 <i className="ri-external-link-line" />

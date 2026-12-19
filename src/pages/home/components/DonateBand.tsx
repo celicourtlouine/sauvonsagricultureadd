@@ -133,7 +133,7 @@ export default function DonateBand() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="mt-8 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-8 py-3.5 font-label text-xs font-extrabold uppercase tracking-[0.18em] text-black hover:bg-accent-400 transition-colors cursor-pointer"
+            className="mt-8 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent-500 px-8 py-3.5 font-label text-xs font-extrabold uppercase tracking-[0.18em] text-white hover:bg-accent-400 transition-colors cursor-pointer"
           >
             <i className="ri-hand-heart-line text-base" /> {t('footer.donate.cta')}
           </button>

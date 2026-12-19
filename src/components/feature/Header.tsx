@@ -187,11 +187,11 @@ export default function Header() {
       <div className="bg-[#008000] border-b border-primary-900">
         <div className="site-gutter w-full px-3 md:px-8 min-h-12 flex items-center justify-between gap-2 font-label text-[10px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-background-50">
           <span className="flex min-w-0 items-center gap-1.5 md:gap-2">
-            <i className="ri-calendar-line shrink-0 text-[12px] text-accent-200 opacity-90" aria-hidden="true" />
+            <i className="ri-calendar-line shrink-0 text-[12px] text-white opacity-90" aria-hidden="true" />
             <span className="truncate normal-case tracking-[0.06em]">{todayLabel}</span>
           </span>
           <span className="hidden">
-            <i className="ri-map-pin-line text-[12px] text-accent-200 opacity-90" aria-hidden="true" />
+            <i className="ri-map-pin-line text-[12px] text-white opacity-90" aria-hidden="true" />
             <span className="whitespace-nowrap">{t('header.location')}</span>
             {temperature !== null && (
               <>
@@ -272,13 +272,13 @@ export default function Header() {
             <ul
               ref={navMeasureRef}
               aria-hidden="true"
-              className="pointer-events-none invisible fixed left-0 top-0 flex w-max items-center gap-[1cm] font-label text-[12px] 2xl:text-[13px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
+              className="pointer-events-none invisible fixed left-0 top-0 flex w-max items-center gap-[1cm] font-label text-[13px] 2xl:text-[14px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
             >
               {navItems.map((item) => <li key={item.to}>{t(item.key)}</li>)}
             </ul>
             <ul
               ref={navListRef}
-              className="flex shrink-0 items-center gap-[1cm] font-label text-[12px] 2xl:text-[13px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
+              className="flex shrink-0 items-center gap-[1cm] font-label text-[13px] 2xl:text-[14px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
             >
               {visibleNavItems.map((item) => (
                 <li key={item.to}>
@@ -315,7 +315,7 @@ export default function Header() {
                 onClick={() => setMoreOpen(!moreOpen)}
                 aria-expanded={moreOpen}
                 aria-haspopup="true"
-                className={`group pr-2 2xl:pr-3 py-3.5 flex items-center gap-1 whitespace-nowrap cursor-pointer uppercase font-bold text-[12px] 2xl:text-[13px] tracking-[0.06em] 2xl:tracking-[0.08em] transition-colors ${
+                className={`group pr-2 2xl:pr-3 py-3.5 flex items-center gap-1 whitespace-nowrap cursor-pointer uppercase font-bold text-[13px] 2xl:text-[14px] tracking-[0.06em] 2xl:tracking-[0.08em] transition-colors ${
                   moreOpen || moreActive
                     ? 'text-primary-800'
                     : 'text-primary-700 hover:text-primary-900'

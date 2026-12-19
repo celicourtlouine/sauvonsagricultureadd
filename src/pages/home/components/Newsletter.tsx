@@ -45,12 +45,12 @@ export default function Newsletter() {
           <input type="text" name="company_alt" className="nl-extra-field" tabIndex={-1} autoComplete="off" aria-hidden="true" readOnly onFocus={(ev) => ev.currentTarget.removeAttribute('readonly')} />
           <div className="flex flex-col sm:flex-row bg-background-50 sm:rounded-full p-1.5 gap-2">
             <input type="email" name="email" required placeholder={t('newsletter.placeholder')} className="w-full box-border flex-1 min-w-0 px-5 py-3 text-sm bg-transparent outline-none text-foreground-950" />
-            <button type="submit" disabled={status === 'loading'} className="whitespace-nowrap px-6 py-3 rounded-full bg-accent-500 text-foreground-950 dark:text-background-50 font-bold text-sm hover:bg-accent-400 cursor-pointer disabled:opacity-60">
+            <button type="submit" disabled={status === 'loading'} className="whitespace-nowrap px-6 py-3 rounded-full bg-accent-500 text-white font-bold text-sm hover:bg-accent-400 cursor-pointer disabled:opacity-60">
               {status === 'loading' ? t('newsletter.sending') : t('newsletter.submit')}
             </button>
           </div>
           {status === 'success' && <p className="mt-3 text-sm text-accent-300 font-semibold">{t('newsletter.success')}</p>}
-          {status === 'error' && <p className="mt-3 text-sm text-accent-200">{formError}</p>}
+          {status === 'error' && <p role="alert" className="mt-3 text-sm text-accent-200">{formError}</p>}
         </form>
       </div>
     </section>

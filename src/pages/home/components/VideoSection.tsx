@@ -114,7 +114,7 @@ export default function VideoSection() {
                   <img src={featured.image} alt={featuredTitle} title={featuredTitle} onError={handleThumbnailError} className="w-full h-full object-cover object-center" />
                   <span className="absolute inset-0 bg-foreground-950/25 group-hover:bg-foreground-950/10 dark:bg-foreground-50/25 dark:group-hover:bg-foreground-50/10 transition-colors" />
                   <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-accent-500 text-foreground-950 dark:text-foreground-50 flex items-center justify-center text-3xl md:text-4xl group-hover:scale-110 transition-transform">
+                    <span className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-accent-500 text-white flex items-center justify-center text-3xl md:text-4xl group-hover:scale-110 transition-transform">
                       <i className="ri-play-fill" />
                     </span>
                   </span>
