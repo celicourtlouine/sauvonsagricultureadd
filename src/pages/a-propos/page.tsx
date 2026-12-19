@@ -253,7 +253,7 @@ export default function AboutPage() {
           <PageTitleBand label={view.kicker || t('aboutPage.kicker')} />
         </div>
 
-        <div className="w-full px-4 pb-16 pt-8 md:px-8 md:pb-20 md:pt-10">
+        <div className="site-gutter w-full px-4 pb-16 pt-8 md:px-8 md:pb-20 md:pt-10">
           <div className="mx-auto w-full max-w-4xl">
             <article className="min-w-0">
               <header className="max-w-3xl">

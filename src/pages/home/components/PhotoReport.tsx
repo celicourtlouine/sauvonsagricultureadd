@@ -45,7 +45,7 @@ export default function PhotoReport() {
   const seriesLink = lead ? `/reportages/${lead.slug}` : '/reportages';
 
   return (
-    <section className="px-4 md:px-8 pt-6 md:pt-8 pb-2 md:pb-4">
+    <section className="site-gutter px-4 md:px-8 pt-6 md:pt-8 pb-2 md:pb-4">
       <SectionHeading title={t('section.photo.title')} to="/reportages" uppercase />
 
       {loading && !lead ? (

@@ -109,7 +109,7 @@ export default function ArticlePage() {
       <Header />
 
       <main>
-        <article className="px-4 md:px-8 pt-8 md:pt-12 pb-16 md:pb-24">
+        <article className="site-gutter px-4 md:px-8 pt-8 md:pt-12 pb-16 md:pb-24">
           <header className="max-w-4xl mx-auto text-center">
             <h1 className="font-heading font-extrabold text-3xl md:text-5xl leading-[1.1] tracking-tight">
               {tr(article.title)}
@@ -213,7 +213,7 @@ export default function ArticlePage() {
         </article>
 
         {related.length > 0 && (
-          <section className="px-4 md:px-8 mt-14 md:mt-20 pt-10 border-t-2 border-foreground-950">
+          <section className="site-gutter px-4 md:px-8 mt-14 md:mt-20 pt-10 border-t-2 border-foreground-950">
             <div className="flex items-center justify-center gap-3 mb-7 md:mb-9">
               <span className="h-px w-10 bg-foreground-950/20" />
               <h2 className="font-label text-[11px] font-extrabold uppercase tracking-[0.22em] text-center">

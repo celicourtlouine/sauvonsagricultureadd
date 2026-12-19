@@ -51,7 +51,7 @@ export default function ProductsPage() {
       <main>
         <PageTitleBand label={t('productsPage.title')} />
 
-        <section className="px-4 pb-14 pt-8 md:px-8 md:pb-20 md:pt-10">
+        <section className="site-gutter px-4 pb-14 pt-8 md:px-8 md:pb-20 md:pt-10">
           <div data-product-shop className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
             <ProductEmptyCard />
             <ProductEmptyCard />

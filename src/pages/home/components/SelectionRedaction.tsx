@@ -19,7 +19,7 @@ export default function SelectionRedaction({ articles, loading }: Props) {
   const rest = pool.slice(1);
 
   return (
-    <section className="px-4 md:px-8 pt-6 md:pt-8 pb-2 md:pb-4">
+    <section className="site-gutter px-4 md:px-8 pt-6 md:pt-8 pb-2 md:pb-4">
       <div className="flex items-end justify-between gap-4 border-b-2 border-b-foreground-950 pb-3 mb-5 md:mb-6">
         <div className="flex items-center gap-3">
           <span className="w-2.5 h-2.5 bg-accent-500 shrink-0" />

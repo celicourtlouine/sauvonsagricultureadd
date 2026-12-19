@@ -9,7 +9,7 @@ interface PageTitleBandProps {
  */
 export default function PageTitleBand({ label }: PageTitleBandProps) {
   return (
-    <section className="px-4 pt-5 md:px-8 md:pt-6">
+    <section className="site-gutter px-4 pt-5 md:px-8 md:pt-6">
       <div className="relative flex items-center justify-center gap-4 md:gap-0">
         <span aria-hidden="true" className="sm:hidden h-px w-10 bg-foreground-950/20" />
 

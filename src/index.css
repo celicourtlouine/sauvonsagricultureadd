@@ -139,6 +139,13 @@ body {
   overflow-x: clip;
 }
 
+@media (min-width: 1280px) {
+  body .site-gutter {
+    padding-left: 2.6cm;
+    padding-right: 2.6cm;
+  }
+}
+
 .nl-extra-field {
   position: absolute;
   left: -9999px;

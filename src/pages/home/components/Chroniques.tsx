@@ -13,7 +13,7 @@ export default function Chroniques() {
 
   return (
     <section className="bg-background-50 pt-6 md:pt-8 pb-2 md:pb-4">
-      <div className="px-4 md:px-8">
+      <div className="site-gutter px-4 md:px-8">
         <SectionHeading title={t('section.columns.title')} to="/chroniques" uppercase />
 
         {list.length === 0 ? (

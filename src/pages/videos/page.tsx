@@ -63,7 +63,7 @@ export default function VideosPage() {
       <main className="flex-1">
         <PageTitleBand label={t('section.videos.title')} />
 
-        <section className="px-4 pb-14 pt-4 md:px-8 md:pb-20 md:pt-5">
+        <section className="site-gutter px-4 pb-14 pt-4 md:px-8 md:pb-20 md:pt-5">
           {loading ? (
             <div className="flex items-center justify-center gap-3 py-16 text-sm text-foreground-600">
               <span className="flex h-4 w-4 animate-spin items-center justify-center">

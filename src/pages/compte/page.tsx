@@ -8,7 +8,7 @@ export default function AccountPage() {
       <Header />
 
       <main className="min-h-[calc(100vh-420px)]">
-        <section className="px-4 md:px-8 py-10 md:py-16">
+        <section className="site-gutter px-4 md:px-8 py-10 md:py-16">
           <div className="mx-auto w-full max-w-lg">
             <ReaderAuthCard />
           </div>

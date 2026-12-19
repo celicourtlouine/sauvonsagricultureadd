@@ -18,7 +18,7 @@ export default function TeamPage() {
           <PageTitleBand label={t('teamPage.title')} />
         </div>
 
-        <div className="w-full px-4 pb-16 pt-8 md:px-8 md:pb-20 md:pt-10">
+        <div className="site-gutter w-full px-4 pb-16 pt-8 md:px-8 md:pb-20 md:pt-10">
           <div className="mx-auto w-full max-w-5xl">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <p className="max-w-2xl text-[15px] leading-[1.8] text-foreground-700 md:text-base">

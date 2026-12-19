@@ -16,7 +16,7 @@ export default function HeroLead({ articles, loading }: Props) {
 
   if (loading && !lead) {
     return (
-      <section className="px-4 md:px-8 py-6 md:py-8">
+      <section className="site-gutter px-4 md:px-8 py-6 md:py-8">
         <div className="w-full h-[340px] md:h-[600px] bg-background-100 animate-pulse" />
       </section>
     );
@@ -24,7 +24,7 @@ export default function HeroLead({ articles, loading }: Props) {
 
   if (!lead) {
     return (
-      <section className="px-4 md:px-8 py-6 md:py-8">
+      <section className="site-gutter px-4 md:px-8 py-6 md:py-8">
         <div className="w-full h-[340px] md:h-[600px] flex items-center justify-center px-6 border border-dashed border-foreground-950/15 bg-background-100/50">
           <div className="text-center max-w-xl">
             <span className="mx-auto flex w-14 h-14 items-center justify-center rounded-full bg-background-50 border border-foreground-950/10 text-2xl text-primary-600">
@@ -53,7 +53,7 @@ export default function HeroLead({ articles, loading }: Props) {
   const title = tr(lead.title);
 
   return (
-    <section className="px-4 md:px-8 py-6 md:py-8">
+    <section className="site-gutter px-4 md:px-8 py-6 md:py-8">
       <article>
         <Link to={`/${lead.filter}/${lead.slug}`} className="group block cursor-pointer">
           <div className="relative w-full h-[360px] md:h-[600px] overflow-hidden">

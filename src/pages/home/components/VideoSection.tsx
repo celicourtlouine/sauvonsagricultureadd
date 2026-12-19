@@ -82,7 +82,7 @@ export default function VideoSection() {
 
   return (
     <section ref={sectionRef} className="bg-background-50 pt-6 md:pt-8 pb-8 md:pb-12">
-      <div className="px-4 md:px-8">
+      <div className="site-gutter px-4 md:px-8">
         <SectionHeading title={t('section.videos.title')} uppercase />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
           <div className="lg:col-span-7">

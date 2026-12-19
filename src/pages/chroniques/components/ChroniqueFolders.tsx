@@ -17,7 +17,7 @@ export default function ChroniqueFolders() {
   const { pathname } = useLocation();
 
   return (
-    <nav aria-label={t('chroniquesPage.folders')} className="mt-5 md:mt-6 px-4 md:px-8">
+    <nav aria-label={t('chroniquesPage.folders')} className="site-gutter mt-5 md:mt-6 px-4 md:px-8">
       <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3">
         {folders.map((folder) => {
           const active = pathname.replace(/\/+$/, '') === folder.to;

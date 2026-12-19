@@ -21,7 +21,7 @@ export default function ReportagesPage() {
       <Header />
 
       <main>
-        <section className="px-4 md:px-8 pt-8 md:pt-11 pb-7 md:pb-9">
+        <section className="site-gutter px-4 md:px-8 pt-8 md:pt-11 pb-7 md:pb-9">
           <div className="max-w-3xl mx-auto text-center">
             <span className="inline-flex items-center gap-2 font-label text-[10px] font-extrabold uppercase tracking-[0.24em] text-accent-700">
               <span className="w-2 h-2 bg-accent-500" />
@@ -37,7 +37,7 @@ export default function ReportagesPage() {
           <div className="mt-6 md:mt-8 mx-auto w-full max-w-5xl h-1.5 md:h-2 rounded-full bg-accent-500" />
         </section>
 
-        <section className="px-4 md:px-8 pb-14 md:pb-20 pt-4 md:pt-6">
+        <section className="site-gutter px-4 md:px-8 pb-14 md:pb-20 pt-4 md:pt-6">
           {loading ? (
             <div className="space-y-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

@@ -94,7 +94,7 @@ export default function SearchPage() {
       <Header />
 
       <main className="flex-1">
-        <section className="px-4 pb-7 pt-8 md:px-8 md:pb-9 md:pt-11">
+        <section className="site-gutter px-4 pb-7 pt-8 md:px-8 md:pb-9 md:pt-11">
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="font-heading text-4xl font-extrabold uppercase leading-none tracking-tight text-foreground-950 md:text-6xl">
               {t('search.resultsTitle')}
@@ -109,7 +109,7 @@ export default function SearchPage() {
           <div className="mx-auto mt-6 h-1.5 w-full max-w-5xl rounded-full bg-accent-500 md:mt-8 md:h-2" />
         </section>
 
-        <section className="px-4 pb-6 md:px-8">
+        <section className="site-gutter px-4 pb-6 md:px-8">
           <form onSubmit={handleSubmit} role="search" className="mx-auto flex max-w-2xl items-center gap-2 rounded-full border border-background-300 bg-background-100/60 pl-4 pr-1.5 py-1.5 focus-within:border-primary-500 focus-within:bg-background-50 transition-colors">
             <span className="flex h-5 w-5 shrink-0 items-center justify-center text-foreground-400">
               <i className="ri-search-line text-lg" />
@@ -132,7 +132,7 @@ export default function SearchPage() {
           </form>
         </section>
 
-        <section className="px-4 pb-16 pt-6 md:px-8 md:pb-20 md:pt-8">
+        <section className="site-gutter px-4 pb-16 pt-6 md:px-8 md:pb-20 md:pt-8">
           {!query ? (
             <div className="mx-auto max-w-xl py-14 text-center">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-background-100 text-2xl text-foreground-400">

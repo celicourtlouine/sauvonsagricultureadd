@@ -31,7 +31,7 @@ export default function PartnersPage() {
       <main>
         <PageTitleBand label={t('partnersPage.title')} />
 
-        <section className="px-4 pb-12 pt-8 md:px-8 md:pb-16 md:pt-10">
+        <section className="site-gutter px-4 pb-12 pt-8 md:px-8 md:pb-16 md:pt-10">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
             <PartnerEmptyCard />
             <PartnerEmptyCard />
@@ -42,7 +42,7 @@ export default function PartnersPage() {
           </div>
         </section>
 
-        <section className="border-t border-background-200 px-4 pb-14 pt-10 md:px-8 md:pb-20 md:pt-12">
+        <section className="site-gutter border-t border-background-200 px-4 pb-14 pt-10 md:px-8 md:pb-20 md:pt-12">
           <div className="mx-auto w-full max-w-2xl">
             <div className="mb-6 flex items-center justify-center border-b-2 border-foreground-950 pb-3 md:mb-8">
               <h2 className="text-center font-heading text-xl font-extrabold tracking-tight text-foreground-950 md:text-2xl">

@@ -22,7 +22,7 @@ export default function Home() {
       <Header />
       <main>
         {accountNotice && (
-          <div role="alert" className="mx-4 mt-4 flex items-center justify-between gap-3 border-l-2 border-accent-600 bg-accent-50 px-4 py-3 text-sm text-accent-900 md:mx-8">
+          <div role="alert" className="mx-4 mt-4 flex items-center justify-between gap-3 border-l-2 border-accent-600 bg-accent-50 px-4 py-3 text-sm text-accent-900 md:mx-8 xl:mx-[2.6cm]">
             <span>{accountNotice}</span>
             <button type="button" onClick={() => navigate('/', { replace: true, state: null })} aria-label={t('search.close')}>×</button>
           </div>

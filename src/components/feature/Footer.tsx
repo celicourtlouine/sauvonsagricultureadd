@@ -48,7 +48,7 @@ export default function Footer() {
     <footer className="relative bg-foreground-950 text-background-200 dark:bg-background-100 dark:text-foreground-600">
       <div className="h-[2px] w-full bg-accent-500/70" aria-hidden="true" />
 
-      <div className="px-4 md:px-8 pt-9 md:pt-10 pb-7">
+      <div className="site-gutter px-4 md:px-8 pt-9 md:pt-10 pb-7">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-8 sm:gap-y-0 sm:divide-x divide-foreground-800/80 dark:divide-background-300">
           {columns.map((c) => (
             <div key={c.title} className="flex flex-col items-center text-center px-4 md:px-6">
@@ -75,7 +75,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-foreground-800 dark:border-background-300">
-        <div className="px-4 md:px-8 pt-4 pb-2 flex justify-center flex-wrap gap-3">
+        <div className="site-gutter px-4 md:px-8 pt-4 pb-2 flex justify-center flex-wrap gap-3">
           {socialLinks.map((s) => (
             <a
               key={s.key}
@@ -91,7 +91,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="px-4 md:px-8 pt-2 pb-6 flex flex-col items-center justify-center text-center gap-1 text-xs text-background-500 dark:text-foreground-600 select-none">
+        <div className="site-gutter px-4 md:px-8 pt-2 pb-6 flex flex-col items-center justify-center text-center gap-1 text-xs text-background-500 dark:text-foreground-600 select-none">
           <span className="cursor-default">{t('footer.rights')}</span>
           <span className="cursor-default">{t('footer.rightsReserved')}</span>
         </div>

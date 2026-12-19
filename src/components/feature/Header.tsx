@@ -38,7 +38,10 @@ export default function Header() {
   const [donateOpen, setDonateOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const navTrackRef = useRef<HTMLDivElement>(null);
+  const navListRef = useRef<HTMLUListElement>(null);
+  const navMeasureRef = useRef<HTMLUListElement>(null);
   const labelRefs = useRef<Record<string, HTMLSpanElement | null>>({});
+  const [visibleCount, setVisibleCount] = useState(0);
   const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
   const [sliding, setSliding] = useState(false);
   const { t, lang } = useLocale();
@@ -51,9 +54,48 @@ export default function Header() {
   const donateLabel = t('footer.donate.cta');
   const isActive = (to: string) => (to === '/' ? location.pathname === '/' : location.pathname.startsWith(to));
 
-  const moreActive = moreItems.some((item) => isActive(item.to));
+  const visibleNavItems = navItems.slice(0, visibleCount);
+  const overflowNavItems = navItems.slice(visibleCount);
+  const moreActive = [...overflowNavItems, ...moreItems].some((item) => isActive(item.to));
 
-  const activeNavKey = navItems.find((item) => isActive(item.to))?.to ?? (moreActive || moreOpen ? 'more' : null);
+  const activeNavKey = visibleNavItems.find((item) => isActive(item.to))?.to ?? (moreActive || moreOpen ? 'more' : null);
+
+  useLayoutEffect(() => {
+    const track = navTrackRef.current;
+    const measureList = navMeasureRef.current;
+    const more = moreRef.current;
+    if (!track || !measureList || !more) return;
+
+    const measureItems = () => {
+      const trackWidth = track.getBoundingClientRect().width;
+      if (trackWidth === 0) return;
+      const available = trackWidth - more.getBoundingClientRect().width - parseFloat(getComputedStyle(track).columnGap);
+      const gap = parseFloat(getComputedStyle(measureList).columnGap);
+      let used = 0;
+      let count = 0;
+      for (const item of measureList.children) {
+        const next = used + (count > 0 ? gap : 0) + item.getBoundingClientRect().width;
+        if (next > available) break;
+        used = next;
+        count += 1;
+      }
+      setVisibleCount(count);
+    };
+
+    measureItems();
+    const observer = new ResizeObserver(measureItems);
+    observer.observe(track);
+    observer.observe(measureList);
+    observer.observe(more);
+    let cancelled = false;
+    void document.fonts.ready.then(() => {
+      if (!cancelled) measureItems();
+    });
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [lang]);
 
   const measureIndicator = useCallback(() => {
     const track = navTrackRef.current;
@@ -64,7 +106,10 @@ export default function Header() {
     }
     const trackRect = track.getBoundingClientRect();
     const labelRect = el.getBoundingClientRect();
-    setIndicator({ left: labelRect.left - trackRect.left, width: labelRect.width });
+    const listRect = activeNavKey === 'more' ? null : navListRef.current?.getBoundingClientRect();
+    const left = listRect ? Math.max(labelRect.left, listRect.left) : labelRect.left;
+    const right = listRect ? Math.min(labelRect.right, listRect.right) : labelRect.right;
+    setIndicator(right > left ? { left: left - trackRect.left, width: right - left } : null);
   }, [activeNavKey]);
 
   useLayoutEffect(() => {
@@ -78,7 +123,7 @@ export default function Header() {
     return () => {
       cancelled = true;
     };
-  }, [measureIndicator, lang]);
+  }, [measureIndicator, lang, visibleCount]);
 
   useEffect(() => {
     const handleResize = () => measureIndicator();
@@ -140,7 +185,7 @@ export default function Header() {
   return (
     <header className="w-full sticky top-0 z-40 bg-background-50 border-b border-background-200 shadow-sm">
       <div className="bg-[#008000] border-b border-primary-900">
-        <div className="w-full px-3 md:px-8 min-h-12 flex items-center justify-between gap-2 font-label text-[10px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-background-50">
+        <div className="site-gutter w-full px-3 md:px-8 min-h-12 flex items-center justify-between gap-2 font-label text-[10px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-background-50">
           <span className="flex min-w-0 items-center gap-1.5 md:gap-2">
             <i className="ri-calendar-line shrink-0 text-[12px] text-accent-200 opacity-90" aria-hidden="true" />
             <span className="truncate normal-case tracking-[0.06em]">{todayLabel}</span>
@@ -162,7 +207,7 @@ export default function Header() {
         </div>
       </div>
       <div className="bg-background-50">
-        <div className="w-full px-3 sm:px-4 md:px-8 h-[72px] md:h-[118px] flex items-center justify-between gap-2 md:gap-4">
+        <div className="site-gutter w-full px-3 sm:px-4 md:px-8 h-[72px] md:h-[118px] flex items-center justify-between gap-2 md:gap-4">
           <div className="flex items-center gap-1 md:gap-3 min-w-0 flex-1">
             <button
               type="button"
@@ -222,17 +267,24 @@ export default function Header() {
       )}
 
       <nav className="hidden lg:block border-t border-background-200">
-        <div className="px-4 md:px-8 flex items-center justify-between gap-3 xl:gap-5">
-          <div ref={navTrackRef} className="relative flex items-center gap-0.5 min-w-0 flex-1">
+        <div className="site-gutter px-4 md:px-8 flex items-center justify-between gap-3 xl:gap-5">
+          <div ref={navTrackRef} className="relative flex items-center gap-[1cm] min-w-0 flex-1">
             <ul
-              onScroll={measureIndicator}
-              className="flex items-center gap-0.5 -ml-1 xl:-ml-3 font-label text-[11px] xl:text-[12px] font-bold tracking-[0.06em] xl:tracking-[0.08em] uppercase min-w-0 overflow-x-auto no-scrollbar"
+              ref={navMeasureRef}
+              aria-hidden="true"
+              className="pointer-events-none invisible fixed left-0 top-0 flex w-max items-center gap-[1cm] font-label text-[11px] 2xl:text-[12px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
             >
-              {navItems.map((item) => (
+              {navItems.map((item) => <li key={item.to}>{t(item.key)}</li>)}
+            </ul>
+            <ul
+              ref={navListRef}
+              className="flex shrink-0 items-center gap-[1cm] font-label text-[11px] 2xl:text-[12px] font-bold tracking-[0.06em] 2xl:tracking-[0.08em] uppercase"
+            >
+              {visibleNavItems.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className={`group block px-1 xl:px-2 py-3.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`group block py-3.5 whitespace-nowrap cursor-pointer transition-colors ${
                       isActive(item.to)
                         ? 'text-primary-800'
                         : 'text-primary-700 hover:text-primary-900'
@@ -263,7 +315,7 @@ export default function Header() {
                 onClick={() => setMoreOpen(!moreOpen)}
                 aria-expanded={moreOpen}
                 aria-haspopup="true"
-                className={`group px-2 xl:px-3 py-3.5 flex items-center gap-1 whitespace-nowrap cursor-pointer uppercase font-bold text-[11px] xl:text-[12px] tracking-[0.06em] xl:tracking-[0.08em] transition-colors ${
+                className={`group pr-2 2xl:pr-3 py-3.5 flex items-center gap-1 whitespace-nowrap cursor-pointer uppercase font-bold text-[11px] 2xl:text-[12px] tracking-[0.06em] 2xl:tracking-[0.08em] transition-colors ${
                   moreOpen || moreActive
                     ? 'text-primary-800'
                     : 'text-primary-700 hover:text-primary-900'
@@ -287,6 +339,18 @@ export default function Header() {
               </button>
               {moreOpen && (
                 <div className="absolute right-0 top-full z-50 w-56 bg-background-50 shadow-xl border border-background-200 rounded-md py-2 normal-case tracking-normal">
+                  {overflowNavItems.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMoreOpen(false)}
+                      aria-current={isActive(item.to) ? 'page' : undefined}
+                      className="block px-5 py-2.5 text-sm font-semibold text-foreground-900 hover:bg-primary-50 hover:text-primary-700 cursor-pointer"
+                    >
+                      {t(item.key)}
+                    </Link>
+                  ))}
+                  {overflowNavItems.length > 0 && <div className="my-2 border-t border-background-200" />}
                   <button type="button" onClick={() => setServicesOpen((value) => !value)} aria-expanded={servicesOpen} className="flex w-full items-center justify-between px-5 py-2.5 text-left text-sm font-semibold text-foreground-900 hover:bg-primary-50 hover:text-primary-700">
                     {t('nav.services')}
                     <i className={servicesOpen ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'} aria-hidden="true" />

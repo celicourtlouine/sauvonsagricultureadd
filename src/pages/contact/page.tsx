@@ -14,7 +14,7 @@ export default function ContactPage() {
       <main>
         <PageTitleBand label={t('contactPage.title')} />
 
-        <section className="px-4 pb-14 pt-8 md:px-8 md:pb-20 md:pt-10">
+        <section className="site-gutter px-4 pb-14 pt-8 md:px-8 md:pb-20 md:pt-10">
           <div className="mx-auto w-full max-w-2xl">
             <ContactForm />
           </div>
