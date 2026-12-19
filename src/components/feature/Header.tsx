@@ -234,7 +234,7 @@ export default function Header() {
                 <br className="sm:hidden" />{' '}
                 l&apos;Agriculture
               </span>
-              <span className="hidden sm:block max-w-[240px] md:max-w-[340px] text-[10px] uppercase leading-tight tracking-[0.18em] text-[#FD9801] font-label font-semibold -mt-0.5 md:mt-0">
+              <span className="hidden sm:block max-w-[240px] md:max-w-[340px] text-[10px] uppercase leading-tight tracking-[0.18em] text-foreground-500 font-label font-semibold -mt-0.5 md:mt-0">
                 {tagline}
               </span>
             </span>
@@ -375,7 +375,7 @@ export default function Header() {
             {indicator && (
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute bottom-0 h-[3px] bg-[#FD9801] ${
+                className={`pointer-events-none absolute bottom-0 h-[3px] bg-[#ff9100] ${
                   sliding ? 'transition-[left,width] duration-300 ease-out' : ''
                 }`}
                 style={{ left: `${indicator.left}px`, width: `${indicator.width}px` }}
