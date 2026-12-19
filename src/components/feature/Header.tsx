@@ -375,7 +375,7 @@ export default function Header() {
             {indicator && (
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute bottom-0 h-[3px] bg-accent-500 ${
+                className={`pointer-events-none absolute bottom-0 h-[3px] bg-[#FD9801] ${
                   sliding ? 'transition-[left,width] duration-300 ease-out' : ''
                 }`}
                 style={{ left: `${indicator.left}px`, width: `${indicator.width}px` }}
