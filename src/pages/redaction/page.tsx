@@ -109,7 +109,7 @@ export default function RedactionPage() {
                       : publishMode === 'videos'
                       ? 'Publier une vidéo'
                       : publishMode === 'reportages'
-                        ? 'Publier un photo-reportage'
+                        ? 'Publier un reportage'
                         : 'Publier un article'}
                 </h1>
               </div>
@@ -180,7 +180,7 @@ export default function RedactionPage() {
                     <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-accent-700">
                       <i className="ri-check-line" />
                     </span>
-                    Les photo-reportages se créent dans la rubrique Reportages, et les vidéos YouTube
+                    Les reportages se créent dans la rubrique Reportages, et les vidéos YouTube
                     disposent de leur propre espace.
                   </li>
                 </ul>

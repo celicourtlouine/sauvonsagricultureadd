@@ -224,7 +224,7 @@ export default function ArticleForm({ articleId, initialSection, profile, onSave
                 ? 'Modifier le reportage'
                 : 'Modifier l’article'
               : isReportage
-                ? 'Nouveau photo-reportage'
+                ? 'Nouveau reportage'
                 : 'Nouvel article'}
           </h2>
           <p className="mt-1 text-sm text-foreground-600">
@@ -398,7 +398,7 @@ export default function ArticleForm({ articleId, initialSection, profile, onSave
             <p className="mt-1.5 text-xs leading-relaxed text-foreground-500">
               {isReportage
                 ? 'Ce contenu apparaîtra dans la rubrique Reportages.'
-                : 'Choisissez Reportages pour publier un photo-reportage.'}
+                : 'Choisissez Reportages pour publier un reportage.'}
             </p>
           </div>
 

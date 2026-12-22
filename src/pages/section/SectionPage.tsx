@@ -29,6 +29,7 @@ interface Props {
   /** Optional custom empty-state translations. */
   emptyTitleKey?: string;
   emptyHintKey?: string;
+  editorEmptyAction?: ReactNode;
 }
 
 export default function SectionPage({
@@ -38,6 +39,7 @@ export default function SectionPage({
   filterAuthor,
   emptyTitleKey,
   emptyHintKey,
+  editorEmptyAction,
 }: Props) {
   const { t, tr } = useLocale();
   const isEditor = useIsEditor();
@@ -108,23 +110,26 @@ export default function SectionPage({
               </button>
             </div>
           ) : pageArticles.length === 0 ? (
-            <FeedEmptyState
-              title={
-                emptyTitleKey
-                  ? t(emptyTitleKey)
-                  : isEditor
-                    ? t('feed.empty.section')
-                    : t('feed.public.section')
-              }
-              hint={
-                emptyHintKey
-                  ? t(emptyHintKey)
-                  : isEditor
-                    ? t('feed.empty.sectionHint')
-                    : t('feed.public.hint')
-              }
-              icon="ri-newspaper-line"
-            />
+            <div className="space-y-6">
+              <FeedEmptyState
+                title={
+                  emptyTitleKey
+                    ? t(emptyTitleKey)
+                    : isEditor
+                      ? t('feed.empty.section')
+                      : t('feed.public.section')
+                }
+                hint={
+                  emptyHintKey
+                    ? t(emptyHintKey)
+                    : isEditor
+                      ? t('feed.empty.sectionHint')
+                      : t('feed.public.hint')
+                }
+                icon="ri-newspaper-line"
+              />
+              {isEditor && editorEmptyAction}
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 md:gap-x-8 gap-y-10 md:gap-y-12">
               {pageArticles.map((article) => (

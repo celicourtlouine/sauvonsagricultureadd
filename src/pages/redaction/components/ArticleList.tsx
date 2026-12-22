@@ -77,7 +77,7 @@ export default function ArticleList({
             <span className="flex h-4 w-4 items-center justify-center">
               <i className="ri-add-line" />
             </span>
-            {isReportageMode ? 'Nouveau photo-reportage' : 'Nouvel article'}
+            {isReportageMode ? 'Nouveau reportage' : 'Nouvel article'}
           </button>
         </div>
       </div>
@@ -101,7 +101,7 @@ export default function ArticleList({
             <i className="ri-file-text-line" />
           </span>
           <p className="mt-3 font-heading text-lg font-bold">
-            {isReportageMode ? 'Aucun photo-reportage pour le moment' : 'Aucun article pour le moment'}
+            {isReportageMode ? 'Aucun reportage pour le moment' : 'Aucun article pour le moment'}
           </p>
           <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-foreground-600">
             {isReportageMode
@@ -188,7 +188,7 @@ export default function ArticleList({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-950/60 px-4">
           <div className="w-full max-w-md border border-foreground-950/15 bg-background-50 p-6">
             <h3 className="font-heading text-lg font-extrabold tracking-tight">
-              {isReportageMode ? 'Supprimer ce photo-reportage ?' : 'Supprimer cet article ?'}
+              {isReportageMode ? 'Supprimer ce reportage ?' : 'Supprimer cet article ?'}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-foreground-600">
               « {pendingDelete.title_fr} », ses commentaires et leurs réponses seront définitivement supprimés de la base de données. Cette action est irréversible.

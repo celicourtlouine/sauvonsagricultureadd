@@ -2,7 +2,7 @@ import { platformImage } from '@/lib/platformServices';
 
 export const photoReport = {
   title: { fr: 'Kenscoff, les jardins suspendus', en: 'Kenscoff, the hanging gardens' },
-  subtitle: { fr: 'Photo-reportage', en: 'Photo essay' },
+  subtitle: { fr: 'Reportage', en: 'Photo essay' },
   text: {
     fr: 'À 1 500 mètres d\u2019altitude, les maraîchers cultivent carottes, choux et poireaux sur des pentes vertigineuses. Une série de 24 images signée Junior Désir.',
     en: 'At 1,500 metres, market gardeners grow carrots, cabbage and leeks on dizzying slopes. A 24-image series by Junior Désir.',
