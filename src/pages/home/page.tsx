@@ -2,8 +2,8 @@ import Header from '@/components/feature/Header';
 import Footer from '@/components/feature/Footer';
 import HeroLead from './components/HeroLead';
 import SelectionRedaction from './components/SelectionRedaction';
-import Chroniques from './components/Chroniques';
 import PhotoReport from './components/PhotoReport';
+import ExplainersSection from './components/ExplainersSection';
 import VideoSection from './components/VideoSection';
 import OpinionsSection from './components/OpinionsSection';
 import { usePublishedArticles } from '@/hooks/usePublishedArticles';
@@ -30,8 +30,8 @@ export default function Home() {
         <HeroLead articles={articles} loading={loading} />
         <SelectionRedaction articles={articles} loading={loading} />
         <PhotoReport />
+        <ExplainersSection />
         <OpinionsSection />
-        <Chroniques />
         <VideoSection />
       </main>
       <Footer />
