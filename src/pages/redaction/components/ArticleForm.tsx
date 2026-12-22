@@ -411,7 +411,7 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
             <p className="mt-1.5 text-xs leading-relaxed text-foreground-500">
               {isReportage
                 ? 'Un photo-reportage reste dans sa rubrique et n’apparaît jamais comme article.'
-                : 'Les photo-reportages se créent depuis l’onglet Reportages.'}
+                : 'Les photo-reportages se créent depuis l’espace Reportages.'}
             </p>
           </div>
 
