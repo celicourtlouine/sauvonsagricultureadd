@@ -180,8 +180,8 @@ export default function RedactionPage() {
                     <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-accent-700">
                       <i className="ri-check-line" />
                     </span>
-                    Trois espaces séparés : les articles d’un côté, les photo-reportages de l’autre, et
-                    les vidéos YouTube à part.
+                    Les photo-reportages se créent dans la rubrique Reportages, et les vidéos YouTube
+                    disposent de leur propre espace.
                   </li>
                 </ul>
                 <p className="mt-5 border-t border-foreground-950/10 pt-4 text-xs leading-relaxed text-foreground-500">
@@ -206,10 +206,12 @@ export default function RedactionPage() {
               <ArticleForm
                 articleId={view.id}
                 initialSection={view.id ? undefined : publishMode === 'reportages' ? 'reportages' : undefined}
-                mode={publishMode === 'reportages' ? 'reportages' : 'articles'}
                 profile={profile}
-                onSaved={async () => {
+                onSaved={async (section) => {
                   await refresh();
+                  if (publishMode === 'reportages' && section !== 'reportages') {
+                    setPublishMode('articles');
+                  }
                   setView({ mode: 'list' });
                 }}
                 onCancel={() => setView({ mode: 'list' })}
@@ -273,11 +275,9 @@ export default function RedactionPage() {
               ) : (
                 <ArticleList
                   mode={publishMode === 'reportages' ? 'reportages' : 'articles'}
-                  articles={articles.filter((article) =>
-                    publishMode === 'reportages'
-                      ? article.section === 'reportages'
-                      : article.section !== 'reportages',
-                  )}
+                  articles={publishMode === 'reportages'
+                    ? articles.filter((article) => article.section === 'reportages')
+                    : articles}
                   loading={listLoading}
                   error={listError}
                   isChief={isChief}

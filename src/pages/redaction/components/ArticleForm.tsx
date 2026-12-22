@@ -20,9 +20,8 @@ import BodyEditor from '@/pages/redaction/components/BodyEditor';
 interface Props {
   articleId?: string;
   initialSection?: ArticleSection;
-  mode: 'articles' | 'reportages';
   profile: EditorProfile | null;
-  onSaved: () => void;
+  onSaved: (section: ArticleSection) => void;
   onCancel: () => void;
 }
 
@@ -48,7 +47,7 @@ const inputClass =
 const labelClass =
   'block font-label text-[10px] font-extrabold uppercase tracking-[0.16em] text-foreground-600';
 
-export default function ArticleForm({ articleId, initialSection, mode, profile, onSaved, onCancel }: Props) {
+export default function ArticleForm({ articleId, initialSection, profile, onSaved, onCancel }: Props) {
   const [draft, setDraft] = useState<ArticleDraft>(
     emptyDraft(profile?.full_name ?? '', initialSection),
   );
@@ -108,12 +107,11 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
     () => draft.body_fr.split(/\n\s*\n/).map((item) => item.trim()).filter(Boolean).length,
     [draft.body_fr],
   );
-  const isReportage = draft.section === 'reportages' || (!articleId && mode === 'reportages');
+  const isReportage = draft.section === 'reportages';
   const articleSectionOptions = ARTICLE_SECTIONS.filter(
-    (item) => item.key !== 'reportages' && item.key !== 'chroniques',
+    (item) => item.key !== 'chroniques',
   );
-  const legacySection = originalSection && originalSection !== 'reportages'
-    && !articleSectionOptions.some((item) => item.key === originalSection)
+  const legacySection = originalSection && !articleSectionOptions.some((item) => item.key === originalSection)
     ? originalSection
     : null;
 
@@ -179,7 +177,7 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
 
       if (!saved) throw new Error('Ce titre est déjà utilisé. Modifiez légèrement le titre.');
       setNotice(status === 'published' ? 'Article publié, il est en ligne.' : 'Brouillon enregistré.');
-      onSaved();
+      onSaved(draft.section);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Enregistrement impossible.');
     } finally {
@@ -380,38 +378,27 @@ export default function ArticleForm({ articleId, initialSection, mode, profile, 
 
         <aside className="space-y-5">
           <div className="min-w-0">
-            {isReportage
-              ? <span className={labelClass}>Rubrique *</span>
-              : <label htmlFor="section" className={labelClass}>Rubrique *</label>}
-            {isReportage ? (
-              <div className="mt-2 flex items-center gap-2 border border-foreground-950/15 bg-background-100 px-3 py-2.5">
-                <span className="flex h-5 w-5 items-center justify-center text-accent-700">
-                  <i className="ri-camera-3-line" />
-                </span>
-                <span className="font-heading text-sm font-bold text-foreground-900">Reportages</span>
-              </div>
-            ) : (
-              <select
-                id="section"
-                name="section"
-                value={draft.section}
-                onChange={(event) => update('section', event.target.value as ArticleSection)}
-                className={`${inputClass} cursor-pointer`}
-              >
-                {articleSectionOptions.map((section) => (
-                  <option key={section.key} value={section.key}>
-                    {section.label}
-                  </option>
-                ))}
-                {legacySection && (
-                  <option value={legacySection}>{sectionLabelFr(legacySection)} (ancienne rubrique)</option>
-                )}
-              </select>
-            )}
+            <label htmlFor="section" className={labelClass}>Rubrique *</label>
+            <select
+              id="section"
+              name="section"
+              value={draft.section}
+              onChange={(event) => update('section', event.target.value as ArticleSection)}
+              className={`${inputClass} cursor-pointer`}
+            >
+              {articleSectionOptions.map((section) => (
+                <option key={section.key} value={section.key}>
+                  {section.label}
+                </option>
+              ))}
+              {legacySection && (
+                <option value={legacySection}>{sectionLabelFr(legacySection)} (ancienne rubrique)</option>
+              )}
+            </select>
             <p className="mt-1.5 text-xs leading-relaxed text-foreground-500">
               {isReportage
-                ? 'Un photo-reportage reste dans sa rubrique et n’apparaît jamais comme article.'
-                : 'Les photo-reportages se créent depuis l’espace Reportages.'}
+                ? 'Ce contenu apparaîtra dans la rubrique Reportages.'
+                : 'Choisissez Reportages pour publier un photo-reportage.'}
             </p>
           </div>
 

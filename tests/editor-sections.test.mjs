@@ -14,7 +14,6 @@ const { default: ArticleForm } = await vite.ssrLoadModule('/src/pages/redaction/
 
 test('new articles offer the current article sections in menu order', () => {
   const html = renderToStaticMarkup(createElement(ArticleForm, {
-    mode: 'articles',
     profile: null,
     onSaved() {},
     onCancel() {},
@@ -27,5 +26,18 @@ test('new articles offer the current article sections in menu order', () => {
     ['explicatifs', 'Explicatifs'],
     ['opinions', 'Opinions'],
     ['portraits', 'Portraits'],
+    ['reportages', 'Reportages'],
   ]);
+});
+
+test('a new reportage keeps an editable section selector', () => {
+  const html = renderToStaticMarkup(createElement(ArticleForm, {
+    initialSection: 'reportages',
+    profile: null,
+    onSaved() {},
+    onCancel() {},
+  }));
+  assert.match(html, /<select[^>]*name="section"/);
+  assert.match(html, /<option value="reportages" selected="">Reportages<\/option>/);
+  assert.match(html, /<option value="actualites">Actualités<\/option>/);
 });
