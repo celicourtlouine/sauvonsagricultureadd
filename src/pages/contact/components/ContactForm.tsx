@@ -1,8 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { useLocale } from '@/hooks/useLocale';
-import { CONTACT_FORM_URL } from '@/lib/platformServices';
-
-const FORM_URL = CONTACT_FORM_URL;
 
 export default function ContactForm() {
   const { t } = useLocale();
@@ -37,7 +34,7 @@ export default function ContactForm() {
     try {
       const params = new URLSearchParams();
       data.forEach((value, key) => params.append(key, String(value)));
-      const response = await fetch(FORM_URL, {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: params.toString(),
@@ -71,7 +68,6 @@ export default function ContactForm() {
   return (
     <form
       id="contact-form"
-      data-readdy-form
       onSubmit={handleSubmit}
       className="w-full border border-background-200 bg-background-50 p-5 md:p-6 box-border"
     >

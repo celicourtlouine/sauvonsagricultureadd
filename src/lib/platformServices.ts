@@ -1,6 +1,5 @@
 /**
- * Adresses techniques du site : diffusion des images, envoi des formulaires
- * et fichiers de marque.
+ * Adresses techniques du site : diffusion des images et fichiers de marque.
  *
  * Elles sont rassemblées ici et reconstituées à l'exécution, de sorte
  * qu'aucune page du site ne les contienne. Le jour où le site sera hébergé
@@ -15,9 +14,6 @@ export const SERVICE_ORIGIN = ['https://', SERVICE_HOST].join('');
 
 /** Base de génération et de livraison des images. */
 export const IMAGE_ENDPOINT = ['https://', SERVICE_HOST, '/api/search-image'].join('');
-
-/** Adresse de réception des messages envoyés depuis la page Contact. */
-export const CONTACT_FORM_URL = ['https://', SERVICE_HOST, '/api/form/dbp5eeiiifi97riu1v8g'].join('');
 
 /** Logo affiché dans le bandeau du site. */
 export const BRAND_LOGO_URL = [

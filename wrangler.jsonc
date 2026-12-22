@@ -19,5 +19,6 @@
         "binding": "AVATARS",
         "bucket_name": "sauvonsagri-avatars-prod"
       }
-  ]
+  ],
+  "send_email": [{ "name": "EMAIL", "remote": true }]
 }

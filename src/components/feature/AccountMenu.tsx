@@ -181,10 +181,10 @@ export default function AccountMenu() {
             </span>
           </button>
           <div className="border-t border-background-200">
-            <a href="mailto:herlest181@gmail.com" onClick={() => setOpen(false)} className={itemClass}>
+            <Link to="/contact" onClick={() => setOpen(false)} className={itemClass}>
               <i className="ri-mail-line text-xl" aria-hidden="true" />
               {t('accountMenu.contact')}
-            </a>
+            </Link>
           </div>
           {!sessionError && session && (
             <div className="border-t border-background-200">
