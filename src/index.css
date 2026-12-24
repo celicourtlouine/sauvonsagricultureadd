@@ -3,6 +3,26 @@
 @tailwind components;
 @tailwind utilities;
 
+@media (prefers-reduced-motion: no-preference) {
+  .donate-dialog[open] {
+    animation: donate-dialog-enter 220ms ease-out;
+  }
+
+  .donate-dialog[open]::backdrop {
+    animation: donate-backdrop-enter 220ms ease-out;
+  }
+
+  @keyframes donate-dialog-enter {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes donate-backdrop-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
 :root {
   --font-heading: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-body: 'Newsreader', 'Iowan Old Style', Georgia, serif;

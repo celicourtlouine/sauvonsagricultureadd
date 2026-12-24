@@ -419,6 +419,8 @@ export default {
   'footer.donate.close': 'Close',
   'footer.donate.chooseAmount': 'Choose your amount',
   'footer.donate.amountCustom': 'Other amount (HTG)',
+  'footer.donate.manualPayment': 'You will see instructions to make your donation using MonCash.',
+  'footer.donate.changeAmount': 'Change amount',
   'footer.donate.amount': 'Amount',
   'footer.donate.moncashName': 'Beneficiary: Sauvons l’Agriculture',
   'footer.donate.moncashLocal': 'In the app, enter the local number:',

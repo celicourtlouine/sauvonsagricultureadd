@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLocale } from '@/hooks/useLocale';
 
@@ -18,19 +18,36 @@ export default function DonateDialog({ open, onClose }: Props) {
   const [custom, setCustom] = useState('');
   const [copied, setCopied] = useState('');
   const [sent, setSent] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) {
       setSent(false);
       setCopied('');
+      setShowPayment(false);
       return;
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (showPayment && !sent) backRef.current?.focus();
+    else headingRef.current?.focus();
+  }, [open, showPayment, sent]);
 
   if (!open) return null;
 
@@ -67,35 +84,40 @@ export default function DonateDialog({ open, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      <button
-        type="button"
-        aria-label={t('footer.donate.close')}
-        onClick={onClose}
-        className="absolute inset-0 bg-foreground-950/75 dark:bg-foreground-50/85 cursor-pointer"
-      />
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="donate-dialog-title"
+      aria-describedby="donate-dialog-intro"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          onClose();
+        }
+      }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      className="donate-dialog m-auto w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-background-200 bg-background-50 p-0 text-foreground-950 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+    >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="donate-dialog-title"
-        className="relative w-full max-w-lg max-h-[88vh] overflow-y-auto bg-background-50 text-foreground-950 rounded-lg shadow-2xl p-6 md:p-8"
+        className="relative p-6 sm:p-8"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={t('footer.donate.close')}
-          className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-full text-foreground-700 hover:bg-background-200 cursor-pointer transition-colors"
+          className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-background-100 text-foreground-700 hover:bg-background-200 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700"
         >
           <i className="ri-close-line text-lg" />
         </button>
 
-        <span className="font-label text-[11px] uppercase tracking-[0.25em] font-extrabold text-primary-600">
+        <span className="inline-flex items-center gap-2 rounded-full bg-primary-50 px-3 py-1.5 font-label text-[11px] uppercase tracking-[0.18em] font-extrabold text-primary-700">
+          <i className="ri-heart-3-line text-sm" aria-hidden="true" />
           {t('footer.donate.kicker')}
         </span>
-        <h2 id="donate-dialog-title" className="mt-2 font-heading font-bold text-2xl md:text-3xl leading-snug pr-8">
+        <h2 ref={headingRef} id="donate-dialog-title" tabIndex={-1} className="mt-2 font-heading font-bold text-2xl md:text-3xl leading-snug pr-8 focus:outline-none">
           {t('footer.donate.title')}
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-foreground-700">{t('footer.donate.intro')}</p>
+        <p id="donate-dialog-intro" className="mt-3 text-sm leading-relaxed text-foreground-700">{t('footer.donate.intro')}</p>
 
         {sent ? (
           <div className="mt-6 rounded-md border border-primary-700 bg-primary-50 p-5">
@@ -116,20 +138,20 @@ export default function DonateDialog({ open, onClose }: Props) {
               </Link>
               <button
                 type="button"
-                onClick={() => setSent(false)}
+                onClick={() => { setSent(false); setShowPayment(false); }}
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-5 py-3 rounded-full border border-foreground-950/20 font-bold text-sm hover:border-primary-700 hover:text-primary-700 cursor-pointer transition-colors"
               >
                 {t('footer.donate.again')}
               </button>
             </div>
           </div>
-        ) : (
+        ) : !showPayment ? (
           <>
             <div className="mt-6">
               <p className="font-label text-[10px] font-extrabold uppercase tracking-[0.16em] text-foreground-600">
                 {t('footer.donate.chooseAmount')}
               </p>
-              <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {PRESET_AMOUNTS.map((value) => {
                   const active = !custom.trim() && amount === value;
                   return (
@@ -138,9 +160,9 @@ export default function DonateDialog({ open, onClose }: Props) {
                       type="button"
                       onClick={() => chooseAmount(value)}
                       aria-pressed={active}
-                      className={`whitespace-nowrap rounded-md border px-2 py-2.5 text-sm font-bold cursor-pointer transition-colors ${
+                      className={`whitespace-nowrap rounded-xl border px-2 py-3 text-sm font-bold cursor-pointer transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-700 ${
                         active
-                          ? 'border-primary-700 bg-primary-700 text-background-50'
+                          ? 'border-primary-700 bg-primary-700 text-white'
                           : 'border-background-300 bg-background-50 text-foreground-800 hover:border-primary-500'
                       }`}
                     >
@@ -164,11 +186,34 @@ export default function DonateDialog({ open, onClose }: Props) {
                     setSent(false);
                   }}
                   placeholder={t('footer.donate.amountCustom')}
-                  className="box-border w-full rounded-md border border-background-300 bg-background-50 px-4 py-2.5 text-sm text-foreground-950 placeholder:text-foreground-400 focus:border-primary-600 focus:outline-none"
+                  className="box-border w-full rounded-xl border border-background-300 bg-background-50 px-4 py-3 text-sm text-foreground-950 placeholder:text-foreground-400 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
                 />
               </div>
             </div>
 
+            <button
+              type="button"
+              disabled={!validAmount}
+              onClick={() => setShowPayment(true)}
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary-700 px-5 py-3.5 text-sm font-bold text-white transition-all duration-200 hover:bg-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <i className="ri-hand-heart-line text-lg" aria-hidden="true" />
+              {t('footer.donate.cta')}
+              <i className="ri-arrow-right-line" aria-hidden="true" />
+            </button>
+            <p className="mt-3 text-center text-xs text-foreground-600">{t('footer.donate.manualPayment')}</p>
+          </>
+        ) : (
+          <>
+            <button
+              ref={backRef}
+              type="button"
+              onClick={() => setShowPayment(false)}
+              className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary-700 hover:underline"
+            >
+              <i className="ri-arrow-left-line" aria-hidden="true" />
+              {t('footer.donate.changeAmount')}
+            </button>
             <div className="mt-6 rounded-md border border-background-200 bg-background-100 p-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <span className="flex items-center gap-2 font-label text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary-700">
@@ -258,6 +303,6 @@ export default function DonateDialog({ open, onClose }: Props) {
           </>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }
