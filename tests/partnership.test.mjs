@@ -11,6 +11,7 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const { onRequestPost } = await vite.ssrLoadModule('/functions/api/partnership.ts');
+const { onRequestPost: sendContact } = await vite.ssrLoadModule('/functions/api/contact.ts');
 
 function database() {
   const db = new DatabaseSync(':memory:');
@@ -41,9 +42,9 @@ const payload = {
 };
 const env = () => ({
   DB: database(),
-  MICROSOFT_TENANT_ID: '11111111-1111-1111-1111-111111111111',
-  MICROSOFT_CLIENT_ID: '22222222-2222-2222-2222-222222222222',
-  MICROSOFT_CLIENT_SECRET: 'test-secret',
+  CLOUDFLARE_ACCOUNT_ID: '11111111111111111111111111111111',
+  CLOUDFLARE_EMAIL_API_TOKEN: 'test-secret',
+  CONTACT_FROM: 'contact@example.test',
 });
 function request(body = payload, origin = 'https://example.test') {
   return new Request('https://example.test/api/partnership', {
@@ -53,15 +54,12 @@ function request(body = payload, origin = 'https://example.test') {
   });
 }
 
-test('sends a validated proposal through Graph and limits repeated submissions', async (t) => {
+test('sends a validated proposal through Cloudflare and limits repeated submissions', async (t) => {
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     calls.push({ url, options });
-    if (url.startsWith('https://login.microsoftonline.com/')) {
-      return Response.json({ access_token: 'test-token' });
-    }
-    return new Response(null, { status: 202 });
+    return Response.json({ success: true, result: { message_id: 'test-id' } });
   };
   t.after(() => { globalThis.fetch = originalFetch; });
   const config = env();
@@ -69,14 +67,18 @@ test('sends a validated proposal through Graph and limits repeated submissions',
     assert.equal((await onRequestPost({ request: request(), env: config })).status, 200);
   }
   assert.equal((await onRequestPost({ request: request(), env: config })).status, 429);
-  assert.equal(calls.length, 10);
-  const mail = JSON.parse(calls[1].options.body).message;
-  assert.equal(mail.toRecipients[0].emailAddress.address, 'partenariat@sauvagri.com');
-  assert.equal(mail.replyTo[0].emailAddress.address, payload.email);
-  assert.match(mail.body.content, /A proposal\./);
+  assert.equal(calls.length, 5);
+  assert.equal(calls[0].url, 'https://api.cloudflare.com/client/v4/accounts/11111111111111111111111111111111/email/sending/send');
+  assert.equal(calls[0].options.headers.Authorization, 'Bearer test-secret');
+  const mail = JSON.parse(calls[0].options.body);
+  assert.deepEqual(mail.to, ['herlest181@gmail.com']);
+  assert.equal(mail.from, 'contact@example.test');
+  assert.equal(mail.reply_to, payload.email);
+  assert.equal(mail.subject, 'Proposition de partenariat : Partnership');
+  assert.match(mail.text, /A proposal\./);
 });
 
-test('rejects invalid input and cross-origin requests without calling Microsoft', async (t) => {
+test('rejects invalid input and cross-origin requests without sending mail', async (t) => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = () => { throw new Error('Unexpected request'); };
   t.after(() => { globalThis.fetch = originalFetch; });
@@ -87,11 +89,33 @@ test('rejects invalid input and cross-origin requests without calling Microsoft'
   assert.equal((await onRequestPost({ request: request({ ...payload, company_alt: 'spam' }), env: config })).status, 400);
 });
 
-test('reports configuration and Microsoft failures instead of claiming success', async (t) => {
+test('reports configuration and Cloudflare failures instead of claiming success', async (t) => {
   const config = env();
-  assert.equal((await onRequestPost({ request: request(), env: { ...config, MICROSOFT_CLIENT_SECRET: '' } })).status, 503);
+  assert.equal((await onRequestPost({ request: request(), env: { ...config, CLOUDFLARE_EMAIL_API_TOKEN: '' } })).status, 503);
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response(null, { status: 500 });
   t.after(() => { globalThis.fetch = originalFetch; });
   assert.equal((await onRequestPost({ request: request(), env: config })).status, 503);
+});
+
+test('preserves the contact form Cloudflare delivery after sharing the sender', async (t) => {
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return Response.json({ success: true, result: { message_id: 'test-id' } });
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+  const contactRequest = new Request('https://example.test/api/contact', {
+    method: 'POST',
+    headers: { Origin: 'https://example.test', 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ name: 'Example', email: payload.email, subject: 'Contact', message: payload.message }),
+  });
+  const response = await sendContact({ request: contactRequest, env: env() });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { code: 'OK' });
+  const mail = JSON.parse(calls[0].options.body);
+  assert.deepEqual(mail.to, ['herlest181@gmail.com']);
+  assert.equal(mail.subject, 'Message du site : Contact');
+  assert.match(mail.text, /person@example\.test/);
 });

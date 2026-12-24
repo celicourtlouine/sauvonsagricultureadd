@@ -1,14 +1,11 @@
 import { isSameOriginRequest } from '../_auth';
+import { hasEmailConfig, sendEmail, type EmailEnv } from '../_email';
 import type { D1Database, PagesFunction } from '../_types';
 
-interface Env {
+interface Env extends EmailEnv {
   DB: D1Database;
-  MICROSOFT_TENANT_ID: string;
-  MICROSOFT_CLIENT_ID: string;
-  MICROSOFT_CLIENT_SECRET: string;
 }
 
-const RECIPIENT = 'partenariat@sauvagri.com';
 const WINDOW_SECONDS = 15 * 60;
 
 async function consumeLimit(db: D1Database, key: string, limit: number, now: number): Promise<boolean> {
@@ -64,12 +61,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   ) {
     return Response.json({ error: 'Veuillez vérifier les champs du formulaire.' }, { status: 400 });
   }
-  if (
-    !/^[0-9a-f-]{36}$/i.test(env.MICROSOFT_TENANT_ID || '') ||
-    !/^[0-9a-f-]{36}$/i.test(env.MICROSOFT_CLIENT_ID || '') ||
-    !env.MICROSOFT_CLIENT_SECRET
-  ) {
-    console.error('Configuration Microsoft 365 absente ou invalide.');
+  if (!hasEmailConfig(env)) {
+    console.error('Configuration du service de courriel de partenariat absente ou invalide.');
     return Response.json({ error: 'Service de courriel indisponible.' }, { status: 503 });
   }
 
@@ -84,37 +77,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return Response.json({ error: 'Trop de demandes. Réessayez plus tard.' }, { status: 429 });
     }
 
-    const tokenResponse = await fetch(`https://login.microsoftonline.com/${env.MICROSOFT_TENANT_ID}/oauth2/v2.0/token`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: env.MICROSOFT_CLIENT_ID,
-        client_secret: env.MICROSOFT_CLIENT_SECRET,
-        scope: 'https://graph.microsoft.com/.default',
-        grant_type: 'client_credentials',
-      }),
+    await sendEmail(env, {
+      subject: `Proposition de partenariat : ${subject}`,
+      text: `Organisation : ${organisation}\nType : ${organisationType}\nContact : ${contact}\nCourriel : ${email}\n\n${message}`,
+      replyTo: email,
     });
-    if (!tokenResponse.ok) throw new Error(`Microsoft token HTTP ${tokenResponse.status}`);
-    const token: unknown = await tokenResponse.json();
-    if (!token || typeof token !== 'object' || !('access_token' in token) || typeof token.access_token !== 'string' || !token.access_token) {
-      throw new Error('Réponse de jeton Microsoft invalide.');
-    }
-    const response = await fetch(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(RECIPIENT)}/sendMail`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token.access_token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: {
-          subject: `Proposition de partenariat : ${subject}`,
-          body: {
-            contentType: 'Text',
-            content: `Organisation : ${organisation}\nType : ${organisationType}\nContact : ${contact}\nCourriel : ${email}\n\n${message}`,
-          },
-          toRecipients: [{ emailAddress: { address: RECIPIENT } }],
-          replyTo: [{ emailAddress: { address: email } }],
-        },
-      }),
-    });
-    if (response.status !== 202) throw new Error(`Microsoft Graph HTTP ${response.status}`);
     return Response.json({ success: true });
   } catch (error) {
     console.error('Échec de l’envoi de la proposition de partenariat', error);
