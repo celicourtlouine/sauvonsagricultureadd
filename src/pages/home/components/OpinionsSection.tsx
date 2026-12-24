@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
 import SectionHeading from '@/components/base/SectionHeading';
 import FeedEmptyState from '@/components/feature/FeedEmptyState';
+import SectionGridCard from '@/components/feature/SectionGridCard';
 import { useLocale } from '@/hooks/useLocale';
 import { useIsEditor } from '@/hooks/useIsEditor';
 import { usePublishedArticles } from '@/hooks/usePublishedArticles';
@@ -18,9 +18,9 @@ export default function OpinionsSection() {
 
         {list.length === 0 ? (
           loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
-              {[0, 1].map((slot) => (
-                <div key={slot} className="h-[120px] my-4 bg-background-100 animate-pulse" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 md:gap-x-8 gap-y-6">
+              {[0, 1, 2].map((slot) => (
+                <div key={slot} className="h-[320px] bg-background-100 animate-pulse" />
               ))}
             </div>
           ) : (
@@ -32,32 +32,19 @@ export default function OpinionsSection() {
             />
           )
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 md:gap-x-8 gap-y-6">
             {list.map((article) => (
-              <Link
+              <SectionGridCard
                 key={article.slug}
+                image={article.image}
+                title={tr(article.title)}
+                author={article.author}
+                excerpt={tr(article.excerpt)}
+                date={tr(article.date)}
+                readTime={article.readTime}
+                readMoreLabel={t('sectionPage.readMore')}
                 to={`/${article.filter}/${article.slug}`}
-                className="group py-4 cursor-pointer flex items-start gap-4 md:gap-5"
-              >
-                <div className="w-12 h-12 md:w-14 md:h-14 shrink-0 overflow-hidden rounded-full bg-background-200 ring-2 ring-foreground-950/10">
-                  <img
-                    src={article.image}
-                    alt={article.author}
-                    title={article.author}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="font-heading font-normal text-lg md:text-xl leading-snug text-foreground-950 group-hover:text-primary-700 transition-colors">
-                    « {tr(article.title)} »
-                  </h3>
-                  <p className="mt-3 text-sm">
-                    <span className="font-bold text-foreground-950">{article.author}</span>{' '}
-                    <span className="text-foreground-500">· {tr(article.date)}</span>{' '}
-                    <span className="text-foreground-500">· {article.readTime}</span>
-                  </p>
-                </div>
-              </Link>
+              />
             ))}
           </div>
         )}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 interface Props {
   image: string;
   title: string;
+  author?: string;
   excerpt?: string;
   date: string;
   readTime?: string;
@@ -14,6 +15,7 @@ interface Props {
 export default function SectionGridCard({
   image,
   title,
+  author,
   excerpt,
   date,
   readTime,
@@ -52,6 +54,12 @@ export default function SectionGridCard({
         <h3 className="mt-1.5 font-heading font-bold text-[15.5px] md:text-[17px] leading-[1.3] line-clamp-2 text-background-50 dark:text-background-950">
           {title}
         </h3>
+
+        {author ? (
+          <p className="mt-1.5 text-xs font-semibold text-background-300 dark:text-foreground-400">
+            {author}
+          </p>
+        ) : null}
 
         {excerpt ? (
           <p className="mt-1.5 text-[12.5px] leading-[1.55] line-clamp-2 text-background-300 dark:text-foreground-400">
