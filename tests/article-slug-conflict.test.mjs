@@ -11,7 +11,7 @@ const vite = await createServer({
   appType: 'custom',
 });
 after(() => vite.close());
-const { onRequestPost } = await vite.ssrLoadModule('/functions/api/articles.ts');
+const { onRequestGet, onRequestPost } = await vite.ssrLoadModule('/functions/api/articles.ts');
 const { onRequestDelete } = await vite.ssrLoadModule('/functions/api/articles/[id].ts');
 
 async function fixture() {
@@ -65,6 +65,40 @@ test('a deleted article reserves its slug but allows a different slug', async ()
     assert.equal(created.status, 201);
     assert.equal((await created.json()).data.slug, 'ancien-titre-2');
     assert.equal(f.db.prepare("SELECT is_deleted FROM articles WHERE id = 'old'").get().is_deleted, 1);
+  } finally {
+    f.db.close();
+  }
+});
+
+test('legacy chroniques are hidden publicly but remain available to editors', async () => {
+  const f = await fixture();
+  try {
+    f.db.exec(`
+      PRAGMA ignore_check_constraints = ON;
+      INSERT INTO articles (id, slug, section, title_fr, status, author_id)
+        VALUES ('legacy', 'ancienne-chronique', 'chroniques', 'Sujet commun', 'published', 'editor'),
+               ('visible', 'opinion', 'opinions', 'Sujet commun', 'published', 'editor');
+      PRAGMA ignore_check_constraints = OFF;
+    `);
+    for (const query of ['', '?search=Sujet', '?section=chroniques', '?slug=ancienne-chronique']) {
+      const response = await onRequestGet({
+        request: new Request(`https://example.test/api/articles${query}`),
+        env: f.env,
+      });
+      assert.equal(response.status, 200);
+      const slugs = (await response.json()).data.map((article) => article.slug);
+      assert.equal(slugs.includes('ancienne-chronique'), false);
+      if (query === '' || query === '?search=Sujet') assert.deepEqual(slugs, ['opinion']);
+    }
+
+    const editorResponse = await onRequestGet({
+      request: new Request('https://example.test/api/articles?editor=true', {
+        headers: { Cookie: `sla_session=${'a'.repeat(64)}` },
+      }),
+      env: f.env,
+    });
+    assert.equal(editorResponse.status, 200);
+    assert.ok((await editorResponse.json()).data.some((article) => article.slug === 'ancienne-chronique'));
   } finally {
     f.db.close();
   }

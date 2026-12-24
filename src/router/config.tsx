@@ -4,9 +4,6 @@ import NotFound from "../pages/NotFound";
 import Home from "../pages/home/page";
 import ArticlePage from "../pages/article/page";
 import OpinionsPage from "../pages/opinions/page";
-import ChroniquesPage from "../pages/chroniques/page";
-import LettresDeFelixPage from "../pages/chroniques/lettres/page";
-import AbcNutritionAnimalePage from "../pages/chroniques/nutrition-animale/page";
 import VideosPage from "../pages/videos/page";
 import ReportagesPage from "../pages/reportages/page";
 import AboutPage from "../pages/a-propos/page";
@@ -60,18 +57,6 @@ const routes: RouteObject[] = [
   {
     path: "/opinions",
     element: <OpinionsPage />,
-  },
-  {
-    path: "/chroniques",
-    element: <ChroniquesPage />,
-  },
-  {
-    path: "/chroniques/lettres-de-felix",
-    element: <LettresDeFelixPage />,
-  },
-  {
-    path: "/chroniques/abc-de-la-nutrition-animale",
-    element: <AbcNutritionAnimalePage />,
   },
   {
     path: "/videos",

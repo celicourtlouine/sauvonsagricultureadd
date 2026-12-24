@@ -42,8 +42,9 @@ export default function ArticleList({
   const [pendingDelete, setPendingDelete] = useState<DbArticle | null>(null);
 
   const isReportageMode = mode === 'reportages';
-  const published = articles.filter((article) => article.status === 'published').length;
-  const drafts = articles.length - published;
+  const published = articles.filter((article) => article.status === 'published' && article.section !== 'chroniques').length;
+  const hidden = articles.filter((article) => article.status === 'published' && article.section === 'chroniques').length;
+  const drafts = articles.filter((article) => article.status === 'draft').length;
 
   return (
     <div>
@@ -56,6 +57,7 @@ export default function ArticleList({
             {articles.length} {isReportageMode ? 'reportage' : 'article'}
             {articles.length > 1 ? 's' : ''} — {published} publié
             {published > 1 ? 's' : ''}, {drafts} brouillon{drafts > 1 ? 's' : ''}
+            {hidden > 0 && `, ${hidden} masqué${hidden > 1 ? 's' : ''}`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +127,9 @@ export default function ArticleList({
                           : 'bg-secondary-100 text-secondary-800'
                       }`}
                     >
-                      {isPublished ? 'Publié' : 'Brouillon'}
+                      {isPublished && article.section === 'chroniques'
+                        ? 'Masqué du site'
+                        : isPublished ? 'Publié' : 'Brouillon'}
                     </span>
                     <span className="font-label text-[9px] font-extrabold uppercase tracking-[0.16em] text-accent-700">
                       {sectionLabelFr(article.section)}
@@ -140,7 +144,7 @@ export default function ArticleList({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 md:justify-end">
-                  {isPublished && (
+                  {isPublished && article.section !== 'chroniques' && (
                     <a
                       href={`/${article.section}/${article.slug}`}
                       target="_blank"

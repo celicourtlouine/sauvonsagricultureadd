@@ -11,6 +11,7 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const { default: ArticleForm } = await vite.ssrLoadModule('/src/pages/redaction/components/ArticleForm.tsx');
+const { default: ArticleList } = await vite.ssrLoadModule('/src/pages/redaction/components/ArticleList.tsx');
 
 test('new articles offer the current article sections in menu order', () => {
   const html = renderToStaticMarkup(createElement(ArticleForm, {
@@ -40,4 +41,25 @@ test('a new reportage keeps an editable section selector', () => {
   assert.match(html, /<select[^>]*name="section"/);
   assert.match(html, /<option value="reportages" selected="">Reportages<\/option>/);
   assert.match(html, /<option value="actualites">Actualités<\/option>/);
+});
+
+test('legacy published chroniques are marked hidden without a public link', () => {
+  const html = renderToStaticMarkup(createElement(ArticleList, {
+    mode: 'articles',
+    articles: [
+      { id: 'legacy', slug: 'ancienne', section: 'chroniques', title_fr: 'Ancienne chronique', status: 'published', author_id: 'editor', updated_at: '2026-01-01' },
+      { id: 'opinion', slug: 'opinion', section: 'opinions', title_fr: 'Opinion', status: 'published', author_id: 'editor', updated_at: '2026-01-01' },
+    ],
+    loading: false,
+    error: '',
+    isChief: true,
+    currentUserId: 'editor',
+    onNew() {},
+    onEdit() {},
+    onDelete() {},
+    onRefresh() {},
+  }));
+  assert.match(html, /Masqué du site/);
+  assert.doesNotMatch(html, /href="\/chroniques\/ancienne"/);
+  assert.match(html, /href="\/opinions\/opinion"/);
 });

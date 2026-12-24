@@ -22,7 +22,6 @@ const SECTION_META: { key: ArticleSection; titleKey: string }[] = [
   { key: 'societe', titleKey: 'nav.society' },
   { key: 'productions', titleKey: 'nav.productions' },
   { key: 'opinions', titleKey: 'section.opinions.title' },
-  { key: 'chroniques', titleKey: 'section.columns.title' },
   { key: 'reportages', titleKey: 'section.photo.title' },
 ];
 
@@ -43,7 +42,7 @@ export default function ArticlePage() {
     setLiveRelated([]);
 
     const run = async () => {
-      if (!slug) {
+      if (!slug || !meta) {
         if (active) setResolving(false);
         return;
       }
@@ -65,7 +64,7 @@ export default function ArticlePage() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, meta]);
 
   const article = liveArticle;
   const related = liveRelated;
@@ -73,6 +72,10 @@ export default function ArticlePage() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [sectionSlug, slug]);
+
+  if (!meta) {
+    return <NotFound />;
+  }
 
   if (resolving && !article) {
     return (
@@ -89,7 +92,7 @@ export default function ArticlePage() {
     );
   }
 
-  if (!meta || !article) {
+  if (!article) {
     return <NotFound />;
   }
 
@@ -101,7 +104,6 @@ export default function ArticlePage() {
     .map((photo, index) => ({ photo, number: index + 1 }))
     .filter((entry) => !inlinePhotos.has(entry.number));
   const sectionPath = `/${articleMeta.key}`;
-  const isOpinion = articleMeta.key === 'opinions' || articleMeta.key === 'chroniques';
 
   return (
     <div className="min-h-screen bg-background-50 text-foreground-950">
@@ -130,32 +132,19 @@ export default function ArticlePage() {
             </div>
           </header>
 
-          {isOpinion ? (
-            <figure className="max-w-5xl mx-auto mt-8 md:mt-10 flex justify-center">
-              <div className="w-36 h-36 md:w-48 md:h-48 overflow-hidden rounded-full bg-background-100 ring-4 ring-foreground-950/5">
-                <img
-                  src={article.image}
-                  alt={article.author}
-                  title={`${article.author} — ${sectionLabel}`}
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-            </figure>
-          ) : (
-            <figure className="max-w-5xl mx-auto mt-8 md:mt-10">
-              <div className="w-full aspect-[16/9] overflow-hidden bg-background-100">
-                <img
-                  src={article.image}
-                  alt={tr(article.title)}
-                  title={`${tr(article.title)} — ${sectionLabel}`}
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-              <figcaption className="mt-2 font-label text-[10px] uppercase tracking-[0.14em] text-foreground-500">
-                {tr(article.topic)} — {t('article.photoCredit')}
-              </figcaption>
-            </figure>
-          )}
+          <figure className="max-w-5xl mx-auto mt-8 md:mt-10">
+            <div className="w-full aspect-[16/9] overflow-hidden bg-background-100">
+              <img
+                src={article.image}
+                alt={tr(article.title)}
+                title={`${tr(article.title)} — ${sectionLabel}`}
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+            <figcaption className="mt-2 font-label text-[10px] uppercase tracking-[0.14em] text-foreground-500">
+              {tr(article.topic)} — {t('article.photoCredit')}
+            </figcaption>
+          </figure>
 
           <div className="max-w-5xl mx-auto mt-9 md:mt-12">
             <ArticleBody

@@ -58,6 +58,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   const conditions = editorMode ? ['is_deleted = 0'] : ["status = 'published'", 'is_deleted = 0'];
   const values: (string | number)[] = [];
 
+  if (!editorMode) {
+    conditions.push("section != 'chroniques'");
+  }
   if (editorMode && !isChief) {
     conditions.push('author_id = ?');
     values.push(editorId ?? '');

@@ -25,14 +25,6 @@ export default function Footer() {
     ],
   };
 
-  const chroniquesColumn: FooterColumn = {
-    title: t('nav.columns'),
-    links: [
-      { label: t('footer.felixLetters'), to: '/chroniques/lettres-de-felix' },
-      { label: t('footer.nutritionLetters'), to: '/chroniques/abc-de-la-nutrition-animale' },
-    ],
-  };
-
   const mediaColumn: FooterColumn = {
     title: t('footer.media'),
     links: [
@@ -42,14 +34,14 @@ export default function Footer() {
     ],
   };
 
-  const columns: FooterColumn[] = [sectionsColumn, chroniquesColumn, mediaColumn];
+  const columns: FooterColumn[] = [sectionsColumn, mediaColumn];
 
   return (
     <footer className="relative bg-foreground-950 text-background-200 dark:bg-background-100 dark:text-foreground-600">
       <div className="h-[2px] w-full bg-accent-500" aria-hidden="true" />
 
       <div className="site-gutter px-4 md:px-8 pt-9 md:pt-10 pb-7">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-8 sm:gap-y-0 sm:divide-x divide-foreground-800/80 dark:divide-background-300">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-8 sm:gap-y-0 sm:divide-x divide-foreground-800/80 dark:divide-background-300">
           {columns.map((c) => (
             <div key={c.title} className="flex flex-col items-center text-center px-4 md:px-6">
               <h4 className="font-label text-[11px] uppercase tracking-[0.22em] text-accent-500 font-bold">

@@ -134,6 +134,9 @@ export default function ArticleForm({ articleId, initialSection, profile, onSave
     if (!draft.author.trim()) return setError('Indiquez la signature de l’article.');
     if (!draft.body_fr.trim()) return setError('Le corps de l’article est vide.');
     if (!draft.excerpt_fr.trim()) return setError('Le chapô (résumé) est obligatoire.');
+    if (status === 'published' && draft.section === 'chroniques') {
+      return setError('Choisissez une rubrique active pour publier cet article.');
+    }
 
     setSaving(true);
     try {
@@ -396,9 +399,11 @@ export default function ArticleForm({ articleId, initialSection, profile, onSave
               )}
             </select>
             <p className="mt-1.5 text-xs leading-relaxed text-foreground-500">
-              {isReportage
-                ? 'Ce contenu apparaîtra dans la rubrique Reportages.'
-                : 'Choisissez Reportages pour publier un reportage.'}
+              {draft.section === 'chroniques'
+                ? 'Cette ancienne rubrique est masquée du site. Choisissez une rubrique active pour publier cet article.'
+                : isReportage
+                  ? 'Ce contenu apparaîtra dans la rubrique Reportages.'
+                  : 'Choisissez Reportages pour publier un reportage.'}
             </p>
           </div>
 
