@@ -37,44 +37,71 @@ function setup(t) {
   return { document, values };
 }
 
-test('opens at three minutes once per visit, including after a remount', (t) => {
+test('opens after three minutes, then five and ten minutes after each close', (t) => {
   setup(t);
   let opened = 0;
-  const stop = scheduleDonationPrompt(() => { opened += 1; });
+  const schedule = scheduleDonationPrompt(() => { opened += 1; });
+  t.mock.timers.tick(179_999);
+  assert.equal(opened, 0);
+  t.mock.timers.tick(1);
+  assert.equal(opened, 1);
+  t.mock.timers.tick(600_000);
+  assert.equal(opened, 1);
+  schedule.close();
+  t.mock.timers.tick(299_999);
+  assert.equal(opened, 1);
+  t.mock.timers.tick(1);
+  assert.equal(opened, 2);
+  schedule.close();
+  t.mock.timers.tick(599_999);
+  assert.equal(opened, 2);
+  t.mock.timers.tick(1);
+  assert.equal(opened, 3);
+  schedule.close();
+  t.mock.timers.tick(1_200_000);
+  assert.equal(opened, 3);
+  schedule.dispose();
+});
+
+test('preserves the waiting time and an unclosed prompt across reloads', (t) => {
+  setup(t);
+  let opened = 0;
+  let schedule = scheduleDonationPrompt(() => { opened += 1; });
   t.mock.timers.tick(90_000);
-  stop();
-  scheduleDonationPrompt(() => { opened += 1; });
+  schedule.dispose();
+  schedule = scheduleDonationPrompt(() => { opened += 1; });
   t.mock.timers.tick(89_999);
   assert.equal(opened, 0);
   t.mock.timers.tick(1);
   assert.equal(opened, 1);
-  scheduleDonationPrompt(() => { opened += 1; });
-  t.mock.timers.tick(180_000);
-  assert.equal(opened, 1);
+  schedule.dispose();
+  schedule = scheduleDonationPrompt(() => { opened += 1; });
+  t.mock.timers.tick(1);
+  assert.equal(opened, 2);
+  schedule.close();
+  t.mock.timers.tick(120_000);
+  schedule.dispose();
+  schedule = scheduleDonationPrompt(() => { opened += 1; });
+  t.mock.timers.tick(179_999);
+  assert.equal(opened, 2);
+  t.mock.timers.tick(1);
+  assert.equal(opened, 3);
+  schedule.dispose();
 });
 
-test('waits for a visible page and for other dialogs to close', (t) => {
+test('waits for a visible page and any existing dialog, including a manual donation dialog', (t) => {
   const { document } = setup(t);
   let opened = 0;
+  const schedule = scheduleDonationPrompt(() => { opened += 1; });
   document.visibilityState = 'hidden';
-  scheduleDonationPrompt(() => { opened += 1; });
   t.mock.timers.tick(180_000);
   assert.equal(opened, 0);
   document.visibilityState = 'visible';
-  document.dialog = { querySelector: () => null };
+  document.dialog = { querySelector: () => ({}) };
   t.mock.timers.tick(1_000);
   assert.equal(opened, 0);
   document.dialog = null;
   t.mock.timers.tick(1_000);
   assert.equal(opened, 1);
-});
-
-test('does not open a second donation dialog if one is already visible', (t) => {
-  const { document, values } = setup(t);
-  let opened = 0;
-  document.dialog = { querySelector: () => ({}) };
-  scheduleDonationPrompt(() => { opened += 1; });
-  t.mock.timers.tick(180_000);
-  assert.equal(opened, 0);
-  assert.equal(values.get('sla.donation.autoShown'), '1');
+  schedule.dispose();
 });

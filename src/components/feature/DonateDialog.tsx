@@ -88,14 +88,7 @@ export default function DonateDialog({ open, onClose }: Props) {
       ref={dialogRef}
       aria-labelledby="donate-dialog-title"
       aria-describedby="donate-dialog-intro"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          onClose();
-        }
-      }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onCancel={(event) => event.preventDefault()}
       className="donate-dialog m-auto w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-background-200 bg-background-50 p-0 text-foreground-950 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
       <div
@@ -131,7 +124,8 @@ export default function DonateDialog({ open, onClose }: Props) {
             <div className="mt-4 flex flex-col sm:flex-row gap-3">
               <Link
                 to="/a-propos"
-                onClick={onClose}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-5 py-3 rounded-full bg-primary-700 text-background-50 font-bold text-sm hover:bg-primary-800 cursor-pointer transition-colors"
               >
                 {t('footer.donate.contact')} <i className="ri-arrow-right-line" />
@@ -292,7 +286,8 @@ export default function DonateDialog({ open, onClose }: Props) {
               </button>
               <Link
                 to="/a-propos"
-                onClick={onClose}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap px-5 py-3 rounded-full border border-foreground-950/20 font-bold text-sm hover:border-primary-700 hover:text-primary-700 cursor-pointer transition-colors"
               >
                 {t('footer.donate.contact')}
