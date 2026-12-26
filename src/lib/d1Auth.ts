@@ -74,6 +74,19 @@ export async function getD1EditorSession(): Promise<{
   return { session: payload.session, profile: payload.profile ?? null };
 }
 
+export async function hasApprovedEditorSession(): Promise<boolean> {
+  const session = await getD1Session();
+  if (!session) return false;
+
+  const editor = await getD1EditorSession();
+  return (
+    editor.session.user.id === session.user.id &&
+    editor.profile?.user_id === session.user.id &&
+    editor.profile.status === 'approved' &&
+    (editor.profile.role === 'redacteur' || editor.profile.role === 'chef')
+  );
+}
+
 export async function registerWithD1(
   email: string,
   password: string,

@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react';
-import { getD1Session, subscribeToD1AuthChanges } from '@/lib/d1Auth';
+import { hasApprovedEditorSession, subscribeToD1AuthChanges } from '@/lib/d1Auth';
 
-/**
- * Detects whether the current visitor is a signed-in newsroom member.
- *
- * A single auth subscription feeds every component that needs it, and the last
- * known value is cached at module level so repeated callers stay consistent.
- */
 export function useIsEditor(): boolean {
   const [isEditor, setIsEditor] = useState(false);
 
   useEffect(() => {
     let active = true;
+    let requestId = 0;
     const refresh = async () => {
+      const currentRequest = ++requestId;
+      setIsEditor(false);
       try {
-        const session = await getD1Session();
-        if (active) setIsEditor(Boolean(session?.user));
-      } catch {
-        if (active) setIsEditor(false);
+        const approved = await hasApprovedEditorSession();
+        if (active && currentRequest === requestId) setIsEditor(approved);
+      } catch (error) {
+        if (active && currentRequest === requestId) {
+          console.error('Impossible de vérifier l’accès à la rédaction.', error);
+          setIsEditor(false);
+        }
       }
     };
 

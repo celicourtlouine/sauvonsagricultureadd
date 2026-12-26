@@ -12,6 +12,7 @@ after(() => vite.close());
 const { onRequestPost: login } = await vite.ssrLoadModule('/functions/api/auth/login.ts');
 const { onRequestGet: editorSession } = await vite.ssrLoadModule('/functions/api/auth/editor-session.ts');
 const { hashPassword, requireApprovedEditor } = await vite.ssrLoadModule('/functions/_auth.ts');
+const { hasApprovedEditorSession } = await vite.ssrLoadModule('/src/lib/d1Auth.ts');
 const password = 'example-password';
 const passwordHash = await hashPassword(password);
 
@@ -94,6 +95,7 @@ test('an existing reader session cannot access protected editorial endpoints', a
   const request = new Request('https://example.test/api/articles?editor=true', {
     headers: { Cookie: `sla_session=${'a'.repeat(64)}` },
   });
+
   for (const editor of [null, profile('redacteur', 'pending'), profile('chef', 'blocked')]) {
     const result = await requireApprovedEditor({ request, env: { DB: database(editor) } });
     assert.ok(result instanceof Response);
@@ -104,4 +106,40 @@ test('an existing reader session cannot access protected editorial endpoints', a
     env: { DB: database(profile('redacteur', 'approved')) },
   });
   assert.equal(result.profile.role, 'redacteur');
+});
+
+test('editor-only controls require an approved profile for the current session', async (t) => {
+  let session = null;
+  let editorProfile = null;
+  let editorUserId = 'user-1';
+  let profileRequests = 0;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url === '/api/auth/session') return Response.json({ session });
+    if (url === '/api/auth/editor-session') {
+      profileRequests += 1;
+      return Response.json({ session: { user: { id: editorUserId } }, profile: editorProfile });
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  });
+
+  assert.equal(await hasApprovedEditorSession(), false);
+  assert.equal(profileRequests, 0);
+  session = { user: { id: 'user-1' } };
+  for (const candidate of [
+    null,
+    profile('redacteur', 'pending'),
+    profile('chef', 'blocked'),
+    profile('other', 'approved'),
+    { ...profile('redacteur', 'approved'), user_id: 'another-user' },
+  ]) {
+    editorProfile = candidate;
+    assert.equal(await hasApprovedEditorSession(), false);
+  }
+  editorProfile = profile('redacteur', 'approved');
+  editorUserId = 'another-user';
+  assert.equal(await hasApprovedEditorSession(), false);
+  editorUserId = 'user-1';
+  assert.equal(await hasApprovedEditorSession(), true);
+  editorProfile = profile('chef', 'approved');
+  assert.equal(await hasApprovedEditorSession(), true);
 });
