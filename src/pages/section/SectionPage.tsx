@@ -29,7 +29,7 @@ interface Props {
   /** Optional custom empty-state translations. */
   emptyTitleKey?: string;
   emptyHintKey?: string;
-  editorEmptyAction?: ReactNode;
+  editorAction?: ReactNode;
 }
 
 export default function SectionPage({
@@ -39,7 +39,7 @@ export default function SectionPage({
   filterAuthor,
   emptyTitleKey,
   emptyHintKey,
-  editorEmptyAction,
+  editorAction,
 }: Props) {
   const { t, tr } = useLocale();
   const isEditor = useIsEditor();
@@ -84,6 +84,7 @@ export default function SectionPage({
         {subNav}
 
         <section className="site-gutter px-4 md:px-8 pb-14 md:pb-20 pt-4 md:pt-5" ref={gridRef}>
+          {isEditor && editorAction}
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 md:gap-x-8 gap-y-10 md:gap-y-12">
               {Array.from({ length: 6 }, (_, index) => (
@@ -128,7 +129,6 @@ export default function SectionPage({
                 }
                 icon="ri-newspaper-line"
               />
-              {isEditor && editorEmptyAction}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 md:gap-x-8 gap-y-10 md:gap-y-12">

@@ -18,6 +18,9 @@ const { default: ReportagesPage } = await vite.ssrLoadModule('/src/pages/reporta
 const { default: SectionPage } = await vite.ssrLoadModule('/src/pages/section/SectionPage.tsx');
 const { default: Footer } = await vite.ssrLoadModule('/src/components/feature/Footer.tsx');
 const { default: routes } = await vite.ssrLoadModule('/src/router/config.tsx');
+const { default: PhotoReport } = await vite.ssrLoadModule('/src/pages/home/components/PhotoReport.tsx');
+const { default: EditorPublishAction } = await vite.ssrLoadModule('/src/components/feature/EditorPublishAction.tsx');
+const { EDITOR_PATH } = await vite.ssrLoadModule('/src/lib/editorRoute.ts');
 const i18n = i18next.createInstance();
 await i18n.init({
   lng: 'fr',
@@ -37,6 +40,37 @@ test('reportages uses the same section layout as the other article sections', ()
 
   assert.match(reportages, /<h1[^>]*>Reportages<\/h1>/);
   assert.equal(reportages.replace('>Reportages</h1>', '>Actualités</h1>'), news);
+});
+
+test('editorial publication actions remain available with empty, loading or populated reports', () => {
+  const article = {
+    slug: 'reportage', filter: 'reportages', image: '/image.png', author: 'Auteur',
+    title: { fr: 'Titre', en: 'Title' }, excerpt: { fr: 'Résumé', en: 'Summary' },
+    date: { fr: 'Aujourd’hui', en: 'Today' }, readTime: '2 min',
+  };
+  for (const props of [
+    { articles: [], loading: false, hasFeatured: false },
+    { articles: [], loading: true, hasFeatured: false },
+    { articles: [article], loading: false, hasFeatured: false },
+  ]) {
+    for (const isEditor of [false, true]) {
+      const html = renderToStaticMarkup(
+        createElement(I18nextProvider, { i18n },
+          createElement(MemoryRouter, null, createElement(PhotoReport, { ...props, isEditor }))),
+      );
+      assert.equal(html.includes(`href="${EDITOR_PATH}?section=reportages"`), isEditor);
+    }
+  }
+});
+
+test('the home article publication action is reserved for approved editors', () => {
+  for (const isEditor of [false, true]) {
+    const html = renderToStaticMarkup(
+      createElement(I18nextProvider, { i18n },
+        createElement(MemoryRouter, null, createElement(EditorPublishAction, { isEditor, kind: 'article' }))),
+    );
+    assert.equal(html.includes(`href="${EDITOR_PATH}"`), isEditor);
+  }
 });
 
 test('chroniques are absent from the footer and their old URLs no longer resolve to pages', () => {

@@ -33,7 +33,7 @@ export default function VideoCard({ image, title, date, duration, playLabel, onP
         </span>
         <span className="sr-only">{playLabel}</span>
       </div>
-      <h3 className="mt-3 md:mt-4 font-heading font-semibold text-[17px] md:text-[20px] leading-[1.35] tracking-[-0.005em] truncate group-hover:text-primary-700 transition-colors" title={title}>
+      <h3 className="mt-3 md:mt-4 min-w-0 break-words font-heading font-semibold text-[17px] md:text-[20px] leading-[1.35] tracking-[-0.005em] group-hover:text-primary-700 transition-colors" title={title}>
         {title}
       </h3>
       <span className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-label text-[10px] uppercase tracking-[0.14em] text-foreground-500">

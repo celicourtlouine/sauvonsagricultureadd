@@ -10,8 +10,8 @@ export default function ReportagesPage() {
     <SectionPage
       titleKey="section.photo.title"
       basePath="/reportages"
-      editorEmptyAction={
-        <div className="flex justify-center">
+      editorAction={
+        <div className="flex justify-center pb-5">
           <Link
             to={`${EDITOR_PATH}?section=reportages`}
             className="inline-flex items-center gap-2 whitespace-nowrap bg-primary-500 px-6 py-3 font-label text-[11px] font-extrabold uppercase tracking-[0.18em] text-background-50 hover:bg-primary-600 transition-colors cursor-pointer"

@@ -1,17 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useLocale } from '@/hooks/useLocale';
-import { useIsEditor } from '@/hooks/useIsEditor';
-import { EDITOR_PATH } from '@/lib/editorRoute';
 import type { SectionArticle } from '@/types/section';
 
 interface Props {
   articles: SectionArticle[];
   loading: boolean;
+  isEditor: boolean;
 }
 
-export default function HeroLead({ articles, loading }: Props) {
+export default function HeroLead({ articles, loading, isEditor }: Props) {
   const { t, tr } = useLocale();
-  const isEditor = useIsEditor();
   const lead = articles[0];
 
   if (loading && !lead) {
@@ -36,14 +34,6 @@ export default function HeroLead({ articles, loading }: Props) {
             <p className="mt-3 text-sm md:text-base leading-relaxed text-foreground-500">
               {isEditor ? t('feed.empty.leadHint') : t('feed.public.hint')}
             </p>
-            {isEditor && (
-              <Link
-                to={EDITOR_PATH}
-                className="mt-6 inline-flex items-center gap-2 whitespace-nowrap bg-primary-500 px-6 py-3 font-label text-[11px] font-extrabold uppercase tracking-[0.18em] text-background-50 hover:bg-primary-600 transition-colors cursor-pointer"
-              >
-                {t('feed.write')} <i className="ri-arrow-right-line" />
-              </Link>
-            )}
           </div>
         </div>
       </section>

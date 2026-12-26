@@ -128,7 +128,7 @@ export default function VideoSection() {
                 className="group flex min-w-0 flex-1 items-start gap-2 text-left cursor-pointer"
                 title={featuredTitle}
               >
-                <h3 className="min-w-0 truncate font-heading font-semibold leading-snug text-foreground-950 text-[19px] md:text-[26px] transition-colors group-hover:text-accent-700">
+                <h3 className="min-w-0 break-words font-heading font-semibold leading-snug text-foreground-950 text-[19px] md:text-[26px] transition-colors group-hover:text-accent-700">
                   {featuredTitle}
                 </h3>
                 <i className="ri-play-circle-line mt-1 md:mt-1.5 shrink-0 text-lg md:text-xl text-accent-700 transition-transform duration-300 group-hover:scale-110" />
@@ -153,7 +153,7 @@ export default function VideoSection() {
                   </div>
                   <div className="min-w-0">
                     <span className="font-label text-[10px] uppercase tracking-widest text-accent-700 font-bold">{tr(video.date)}</span>
-                    <p className="mt-1 font-heading text-[15px] font-semibold leading-snug text-foreground-950 truncate md:text-[17px]" title={tr(video.title)}>{tr(video.title)}</p>
+                    <p className="mt-1 break-words font-heading text-[15px] font-semibold leading-snug text-foreground-950 md:text-[17px]" title={tr(video.title)}>{tr(video.title)}</p>
                   </div>
                 </button>
               );
