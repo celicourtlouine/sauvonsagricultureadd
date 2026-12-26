@@ -3,12 +3,13 @@ import FeedEmptyState from '@/components/feature/FeedEmptyState';
 import SectionGridCard from '@/components/feature/SectionGridCard';
 import { useLocale } from '@/hooks/useLocale';
 import { useIsEditor } from '@/hooks/useIsEditor';
-import { usePublishedArticles } from '@/hooks/usePublishedArticles';
+import type { SectionArticle } from '@/types/section';
 
-export default function OpinionsSection() {
+type Props = { articles: SectionArticle[]; loading: boolean; hasFeatured: boolean };
+
+export default function OpinionsSection({ articles, loading, hasFeatured }: Props) {
   const { t, tr } = useLocale();
   const isEditor = useIsEditor();
-  const { articles, loading } = usePublishedArticles('opinions');
   const list = articles.slice(0, 4);
 
   return (
@@ -25,8 +26,8 @@ export default function OpinionsSection() {
             </div>
           ) : (
             <FeedEmptyState
-              title={isEditor ? t('feed.empty.opinions') : t('feed.public.opinions')}
-              hint={isEditor ? t('feed.empty.opinionsHint') : t('feed.public.hint')}
+              title={hasFeatured ? t('feed.empty.alreadyFeatured') : isEditor ? t('feed.empty.opinions') : t('feed.public.opinions')}
+              hint={hasFeatured ? t('feed.empty.alreadyFeaturedHint') : isEditor ? t('feed.empty.opinionsHint') : t('feed.public.hint')}
               icon="ri-chat-quote-line"
               compact
             />

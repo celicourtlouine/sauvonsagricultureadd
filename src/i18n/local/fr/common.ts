@@ -84,12 +84,14 @@ export default {
     "Dès qu'un article est publié depuis l'espace rédaction, il prend automatiquement la une de l'accueil.",
   'feed.empty.selection': 'Aucune sélection pour le moment',
   'feed.empty.selectionHint':
-    "Les articles publiés après la une apparaîtront ici, dans l'ordre de publication.",
+    "Les articles les plus consultés apparaîtront ici, à l'exception de celui à la une.",
+  'feed.empty.alreadyFeatured': 'Ces articles sont déjà mis en avant',
+  'feed.empty.alreadyFeaturedHint': 'Ils apparaissent à la une ou dans la sélection de la rédaction.',
   'feed.empty.opinions': 'Aucune opinion publiée',
   'feed.empty.opinionsHint': 'Publiez une tribune dans la rubrique Opinions pour la voir apparaître ici.',
   'feed.empty.columns': 'Aucune chronique publiée',
   'feed.empty.columnsHint': 'Publiez une chronique dans la rubrique Chroniques pour la voir apparaître ici.',
-  'feed.empty.related': 'Les prochains articles publiés apparaîtront ici.',
+  'feed.empty.related': 'D’autres articles consultés apparaîtront ici.',
   'feed.empty.section': 'Cette rubrique attend son premier article',
   'feed.empty.sectionHint':
     'La grille à 3 colonnes se remplit automatiquement, ligne après ligne, à chaque publication.',

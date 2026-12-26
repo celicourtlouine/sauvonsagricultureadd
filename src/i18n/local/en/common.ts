@@ -83,12 +83,14 @@ export default {
   'feed.empty.leadHint':
     'As soon as a story is published from the newsroom, it automatically becomes the front-page lead.',
   'feed.empty.selection': 'No picks yet',
-  'feed.empty.selectionHint': 'Stories published after the lead will appear here, in publication order.',
+  'feed.empty.selectionHint': 'The most-read stories will appear here, except for the front-page lead.',
+  'feed.empty.alreadyFeatured': 'These stories are already featured',
+  'feed.empty.alreadyFeaturedHint': 'They appear in the front-page lead or editors’ picks.',
   'feed.empty.opinions': 'No opinion published yet',
   'feed.empty.opinionsHint': 'Publish an opinion piece in the Opinions section to see it here.',
   'feed.empty.columns': 'No column published yet',
   'feed.empty.columnsHint': 'Publish a column in the Columns section to see it here.',
-  'feed.empty.related': 'The next published stories will appear here.',
+  'feed.empty.related': 'More stories will appear here as they are read.',
   'feed.empty.section': 'This section awaits its first story',
   'feed.empty.sectionHint':
     'The three-column grid fills itself automatically, row after row, with every publication.',

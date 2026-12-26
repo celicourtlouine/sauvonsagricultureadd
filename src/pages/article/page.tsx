@@ -8,7 +8,7 @@ import BackToTopButton from '@/components/feature/BackToTopButton';
 import ArticleShare from '@/components/feature/ArticleShare';
 import { useLocale } from '@/hooks/useLocale';
 import NotFound from '@/pages/NotFound';
-import { fetchPublishedArticleBySlug, fetchPublishedArticles, type ArticleSection } from '@/lib/articles';
+import { fetchPublishedArticleBySlug, fetchPublishedArticles, recordArticleView, type ArticleSection } from '@/lib/articles';
 import { ArticleBody, usedGalleryIndexes } from '@/lib/richText';
 import type { SectionArticle } from '@/types/section';
 
@@ -53,9 +53,16 @@ export default function ArticlePage() {
       setResolving(false);
 
       if (found) {
-        const siblings = await fetchPublishedArticles(found.filter as ArticleSection);
-        if (!active) return;
-        setLiveRelated(siblings.filter((item) => item.slug !== found.slug).slice(0, 3));
+        void recordArticleView(found.slug).catch((error: unknown) => {
+          console.error('Impossible de comptabiliser la vue de l’article.', error);
+        });
+        try {
+          const siblings = await fetchPublishedArticles(found.filter as ArticleSection);
+          if (!active) return;
+          setLiveRelated(siblings.filter((item) => item.slug !== found.slug).slice(0, 3));
+        } catch (error) {
+          console.error('Impossible de charger les articles similaires.', error);
+        }
       }
     };
 

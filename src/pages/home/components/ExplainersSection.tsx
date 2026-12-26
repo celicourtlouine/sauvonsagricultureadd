@@ -3,12 +3,13 @@ import FeedEmptyState from '@/components/feature/FeedEmptyState';
 import SectionGridCard from '@/components/feature/SectionGridCard';
 import { useIsEditor } from '@/hooks/useIsEditor';
 import { useLocale } from '@/hooks/useLocale';
-import { usePublishedArticles } from '@/hooks/usePublishedArticles';
+import type { SectionArticle } from '@/types/section';
 
-export default function ExplainersSection() {
+type Props = { articles: SectionArticle[]; loading: boolean; hasFeatured: boolean };
+
+export default function ExplainersSection({ articles, loading, hasFeatured }: Props) {
   const { t, tr } = useLocale();
   const isEditor = useIsEditor();
-  const { articles, loading } = usePublishedArticles('explicatifs');
 
   return (
     <section className="site-gutter px-4 md:px-8 pt-6 md:pt-8 pb-2 md:pb-4">
@@ -22,8 +23,8 @@ export default function ExplainersSection() {
         </div>
       ) : articles.length === 0 ? (
         <FeedEmptyState
-          title={isEditor ? t('feed.empty.section') : t('feed.public.section')}
-          hint={isEditor ? t('feed.empty.sectionHint') : t('feed.public.hint')}
+          title={hasFeatured ? t('feed.empty.alreadyFeatured') : isEditor ? t('feed.empty.section') : t('feed.public.section')}
+          hint={hasFeatured ? t('feed.empty.alreadyFeaturedHint') : isEditor ? t('feed.empty.sectionHint') : t('feed.public.hint')}
           icon="ri-lightbulb-line"
         />
       ) : (

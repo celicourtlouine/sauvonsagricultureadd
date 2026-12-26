@@ -14,7 +14,7 @@ const articlePath = (article: SectionArticle) => `/${article.filter}/${article.s
 export default function SelectionRedaction({ articles, loading }: Props) {
   const { t, tr } = useLocale();
   const isEditor = useIsEditor();
-  const pool = articles.slice(1, 6);
+  const pool = articles.slice(0, 5);
   const lead = pool.length > 0 ? pool[0] : null;
   const rest = pool.slice(1);
 
@@ -42,7 +42,7 @@ export default function SelectionRedaction({ articles, loading }: Props) {
         ) : (
           <FeedEmptyState
             title={isEditor ? t('feed.empty.selection') : t('feed.public.selection')}
-            hint={isEditor ? t('feed.empty.selectionHint') : t('feed.public.hint')}
+            hint={t('feed.empty.selectionHint')}
             icon="ri-layout-grid-line"
           />
         )

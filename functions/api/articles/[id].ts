@@ -178,7 +178,11 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
         article.status,
         JSON.stringify(article.gallery),
         now,
-        article.status === 'published' ? now : null,
+        article.status === 'published'
+          ? existing.status === 'published' && typeof existing.published_at === 'string'
+            ? existing.published_at
+            : now
+          : null,
         id,
       )
       .run();

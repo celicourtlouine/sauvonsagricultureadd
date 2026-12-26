@@ -13,7 +13,11 @@ export interface PublishedFeed {
  * Loads published articles (newest first) for the whole site or one section.
  * Never falls back to demo content: an empty feed simply stays empty.
  */
-export function usePublishedArticles(section?: ArticleSection): PublishedFeed {
+export function usePublishedArticles(
+  section?: ArticleSection,
+  options?: { sort?: 'views'; limit?: number },
+): PublishedFeed {
+  const { sort, limit } = options ?? {};
   const [articles, setArticles] = useState<SectionArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -26,11 +30,12 @@ export function usePublishedArticles(section?: ArticleSection): PublishedFeed {
 
     const run = async () => {
       try {
-        const rows = await fetchPublishedArticles(section);
+        const rows = await fetchPublishedArticles(section, { sort, limit });
         if (!active) return;
         setArticles(rows);
-      } catch {
+      } catch (error) {
         if (!active) return;
+        console.error('Échec de chargement des articles publiés.', error);
         setArticles([]);
         setFailed(true);
       } finally {
@@ -43,7 +48,7 @@ export function usePublishedArticles(section?: ArticleSection): PublishedFeed {
     return () => {
       active = false;
     };
-  }, [section, version]);
+  }, [section, sort, limit, version]);
 
   const reload = useCallback(() => setVersion((value) => value + 1), []);
 

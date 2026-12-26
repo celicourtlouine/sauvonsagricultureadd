@@ -230,15 +230,21 @@ export async function searchPublishedArticles(
   }
 }
 
-export async function fetchPublishedArticles(section?: ArticleSection): Promise<SectionArticle[]> {
-  try {
-    const params = new URLSearchParams({ limit: '80' });
-    if (section) params.set('section', section);
-    const { data } = await requestApi<{ data: DbArticle[] }>(`/api/articles?${params}`);
-    return await hydrate(data);
-  } catch {
-    return [];
-  }
+export async function fetchPublishedArticles(
+  section?: ArticleSection,
+  options?: { sort?: 'views'; limit?: number },
+): Promise<SectionArticle[]> {
+  const params = new URLSearchParams({ limit: String(options?.limit ?? 80) });
+  if (section) params.set('section', section);
+  if (options?.sort) params.set('sort', options.sort);
+  const { data } = await requestApi<{ data: DbArticle[] }>(`/api/articles?${params}`);
+  return hydrate(data);
+}
+
+export async function recordArticleView(slug: string): Promise<void> {
+  await requestApi<{ success: boolean }>(`/api/articles/${encodeURIComponent(slug)}/view`, {
+    method: 'POST',
+  });
 }
 
 export async function fetchPublishedArticleBySlug(slug: string): Promise<SectionArticle | null> {

@@ -44,6 +44,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   const section = url.searchParams.get('section');
   const slug = url.searchParams.get('slug')?.trim();
   const search = url.searchParams.get('search')?.trim().slice(0, 100);
+  const sortByViews = !editorMode && url.searchParams.get('sort') === 'views';
   const requestedLimit = Number.parseInt(url.searchParams.get('limit') ?? '80', 10);
   const limit = Number.isFinite(requestedLimit)
     ? Math.max(1, Math.min(requestedLimit, editorMode ? 200 : 80))
@@ -60,6 +61,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
   if (!editorMode) {
     conditions.push("section != 'chroniques'");
+  }
+  if (sortByViews) {
+    conditions.push('COALESCE(view_count, 0) > 0');
   }
   if (editorMode && !isChief) {
     conditions.push('author_id = ?');
@@ -84,7 +88,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   try {
     const orderBy = editorMode
       ? 'updated_at DESC, created_at DESC'
-      : 'published_at DESC, created_at DESC';
+      : sortByViews
+        ? 'view_count DESC, published_at DESC, created_at DESC, id DESC'
+        : 'published_at DESC, created_at DESC, id DESC';
     const { results = [] } = await context.env.DB.prepare(
       `SELECT * FROM articles
        WHERE ${conditions.join(' AND ')}

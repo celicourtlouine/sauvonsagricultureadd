@@ -12,7 +12,8 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const { onRequestGet, onRequestPost } = await vite.ssrLoadModule('/functions/api/articles.ts');
-const { onRequestDelete } = await vite.ssrLoadModule('/functions/api/articles/[id].ts');
+const { onRequestDelete, onRequestPut } = await vite.ssrLoadModule('/functions/api/articles/[id].ts');
+const { onRequestPost: recordView } = await vite.ssrLoadModule('/functions/api/articles/[slug]/view.ts');
 
 async function fixture() {
   const db = new DatabaseSync(':memory:');
@@ -99,6 +100,71 @@ test('legacy chroniques are hidden publicly but remain available to editors', as
     });
     assert.equal(editorResponse.status, 200);
     assert.ok((await editorResponse.json()).data.some((article) => article.slug === 'ancienne-chronique'));
+  } finally {
+    f.db.close();
+  }
+});
+
+test('views are counted only for visible published articles and determine the popularity ranking', async () => {
+  const f = await fixture();
+  try {
+    f.db.exec(`
+      INSERT INTO articles (id, slug, section, title_fr, status, view_count, published_at)
+        VALUES ('popular', 'popular', 'opinions', 'Populaire', 'published', 9, '2025-01-01'),
+               ('recent', 'recent', 'reportages', 'Récent', 'published', NULL, '2026-01-01'),
+               ('draft', 'draft', 'opinions', 'Brouillon', 'draft', 50, NULL);
+    `);
+    const insert = f.db.prepare(
+      "INSERT INTO articles (id, slug, section, title_fr, status, view_count, published_at) VALUES (?, ?, 'opinions', 'Nouveau', 'published', 0, '2026-12-01')",
+    );
+    for (let index = 0; index < 81; index += 1) insert.run(`new-${index}`, `new-${index}`);
+    const request = (slug, origin = 'https://example.test') =>
+      new Request(`https://example.test/api/articles/${slug}/view`, { method: 'POST', headers: { Origin: origin } });
+    assert.equal((await recordView({ request: request('recent'), env: f.env })).status, 200);
+    assert.equal((await recordView({ request: request('recent'), env: f.env })).status, 200);
+    assert.equal((await recordView({ request: request('draft'), env: f.env })).status, 404);
+    assert.equal((await recordView({ request: request('absent'), env: f.env })).status, 404);
+    assert.equal((await recordView({ request: request('popular', 'https://other.example'), env: f.env })).status, 403);
+    assert.equal(f.db.prepare("SELECT view_count FROM articles WHERE id = 'recent'").get().view_count, 2);
+
+    const recentResponse = await onRequestGet({
+      request: new Request('https://example.test/api/articles?limit=80'),
+      env: f.env,
+    });
+    assert.equal((await recentResponse.json()).data.some((article) => article.slug === 'popular'), false);
+    const response = await onRequestGet({
+      request: new Request('https://example.test/api/articles?sort=views&limit=6'),
+      env: f.env,
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).data.map((article) => article.slug), ['popular', 'recent']);
+  } finally {
+    f.db.close();
+  }
+});
+
+test('editing a published article preserves its original publication date', async () => {
+  const f = await fixture();
+  try {
+    f.db.exec(`
+      INSERT INTO articles (id, slug, section, title_fr, status, published_at, author_id)
+        VALUES ('published', 'published', 'opinions', 'Publié', 'published', '2025-01-01T10:00:00.000Z', 'editor');
+    `);
+    const request = new Request('https://example.test/api/articles/published', {
+      method: 'PUT',
+      headers: {
+        Origin: 'https://example.test',
+        Cookie: `sla_session=${'a'.repeat(64)}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        slug: 'published', section: 'opinions', title_fr: 'Modifié', excerpt_fr: 'Résumé',
+        body_fr: 'Texte', author: 'Editor', read_time: '2 min', status: 'published', gallery: [],
+      }),
+    });
+    const response = await onRequestPut({ request, env: f.env });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).data.published_at, '2025-01-01T10:00:00.000Z');
   } finally {
     f.db.close();
   }

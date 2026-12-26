@@ -4,15 +4,16 @@ import FeedEmptyState from '@/components/feature/FeedEmptyState';
 import SectionGridCard from '@/components/feature/SectionGridCard';
 import { useLocale } from '@/hooks/useLocale';
 import { useIsEditor } from '@/hooks/useIsEditor';
-import { usePublishedArticles } from '@/hooks/usePublishedArticles';
 import { EDITOR_PATH } from '@/lib/editorRoute';
+import type { SectionArticle } from '@/types/section';
 
 const MAX_REPORTS = 5;
 
-export default function PhotoReport() {
+type Props = { articles: SectionArticle[]; loading: boolean; hasFeatured: boolean };
+
+export default function PhotoReport({ articles, loading, hasFeatured }: Props) {
   const { t, tr } = useLocale();
   const isEditor = useIsEditor();
-  const { articles, loading } = usePublishedArticles('reportages');
   const reports = articles.slice(0, MAX_REPORTS);
 
   return (
@@ -28,8 +29,8 @@ export default function PhotoReport() {
       ) : reports.length === 0 ? (
         <div className="space-y-5">
           <FeedEmptyState
-            title={isEditor ? t('feed.empty.reportages') : t('feed.public.reportages')}
-            hint={isEditor ? t('feed.empty.reportagesHint') : t('feed.public.hint')}
+            title={hasFeatured ? t('feed.empty.alreadyFeatured') : isEditor ? t('feed.empty.reportages') : t('feed.public.reportages')}
+            hint={hasFeatured ? t('feed.empty.alreadyFeaturedHint') : isEditor ? t('feed.empty.reportagesHint') : t('feed.public.hint')}
             icon="ri-image-2-line"
           />
           {isEditor && (
