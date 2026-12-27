@@ -9,20 +9,22 @@ import { useLocale } from '@/hooks/useLocale';
 import { aboutValues } from '@/mocks/about';
 import {
   aboutContactFallback,
+  DEFAULT_ABOUT_HERO,
   aboutImageUrl,
   fetchAboutContent,
   groupBlocks,
   type AboutContent,
+  type AboutSection,
+  type AboutSectionKey,
 } from '@/lib/about';
-
-const FALLBACK_HERO =
-  'https://readdy.ai/api/search-image?query=Haitian%20farmers%20walking%20between%20green%20crop%20rows%20in%20a%20rural%20valley%20at%20golden%20hour%2C%20documentary%20photojournalism%20with%20warm%20earthy%20tones%2C%20wide%20editorial%20composition%2C%20authentic%20candid%20moment&width=1600&height=900&seq=sla-about-editorial-hero&orientation=landscape';
 
 export default function AboutPage() {
   const { t, lang } = useLocale();
   const [content, setContent] = useState<AboutContent | null>(null);
+  const [sections, setSections] = useState<AboutSection[]>([]);
   const [heroImage, setHeroImage] = useState('');
   const [storyImage, setStoryImage] = useState('');
+  const [fundingImage, setFundingImage] = useState('');
   const [donateOpen, setDonateOpen] = useState(false);
   const { members: teamMembers } = useAboutTeam();
 
@@ -31,10 +33,16 @@ export default function AboutPage() {
 
     const load = async () => {
       try {
-        const { page, blocks } = await fetchAboutContent();
+        const { page, blocks, sections: savedSections } = await fetchAboutContent();
         const grouped = groupBlocks(page, blocks);
         if (!active) return;
         setContent(grouped);
+        setSections(savedSections);
+        const funding = savedSections.find((section) => section.section === 'funding');
+        if (funding) {
+          const url = await aboutImageUrl(funding);
+          if (active) setFundingImage(url);
+        }
 
         if (page && (page.hero_path || page.hero_url)) {
           const url = await aboutImageUrl({ image_path: page.hero_path, image_url: page.hero_url });
@@ -48,7 +56,8 @@ export default function AboutPage() {
           });
           if (active && url) setStoryImage(url);
         }
-      } catch {
+      } catch (error) {
+        console.error('Impossible de charger la page À propos.', error);
         if (active) {
           setContent({ page: null, stats: [], timeline: [], values: [], team: [], mission: [], funding: [] });
         }
@@ -66,9 +75,11 @@ export default function AboutPage() {
       lang === 'en' && en && en.trim() ? en : fr ?? '';
     const mock = (item: { fr: string; en: string }) => (lang === 'en' ? item.en : item.fr);
     const page = content?.page ?? null;
+    const text = (section: AboutSectionKey, value: string, fallback: string) =>
+      sections.some((item) => item.section === section && item.configured === 1) ? value : value || fallback;
 
     const dbValues = content?.values ?? [];
-    const values = dbValues.length
+    const values = dbValues.length || sections.some((section) => section.section === 'values' && section.configured === 1)
       ? dbValues.map((item) => ({
           id: item.id,
           title: pick(item.title_fr, item.title_en),
@@ -81,7 +92,7 @@ export default function AboutPage() {
         }));
 
     const dbMission = content?.mission ?? [];
-    const mission = dbMission.length
+    const mission = dbMission.length || sections.some((section) => section.section === 'work' && section.configured === 1)
       ? dbMission.map((item) => ({
           id: item.id,
           title: pick(item.title_fr, item.title_en),
@@ -106,7 +117,7 @@ export default function AboutPage() {
         ];
 
     const dbFunding = content?.funding ?? [];
-    const funding = dbFunding.length
+    const funding = dbFunding.length || sections.some((section) => section.section === 'funding' && section.configured === 1)
       ? dbFunding.map((item) => ({
           id: item.id,
           share: Number(item.meta) || 0,
@@ -141,12 +152,16 @@ export default function AboutPage() {
         ];
 
     const storyFromDb = page
-      ? [page.story1_fr, page.story2_fr, page.story3_fr]
+      ? [
+          pick(page.story1_fr, page.story1_en),
+          pick(page.story2_fr, page.story2_en),
+          pick(page.story3_fr, page.story3_en),
+        ]
           .map((paragraph) => paragraph?.trim())
           .filter((paragraph): paragraph is string => Boolean(paragraph))
       : [];
 
-    const paragraphs = storyFromDb.length
+    const paragraphs = storyFromDb.length || sections.some((section) => section.section === 'identity' && section.configured === 1)
       ? storyFromDb
       : [t('aboutPage.story1'), t('aboutPage.story2')];
 
@@ -159,14 +174,14 @@ export default function AboutPage() {
 
     return {
       kicker: pick(page?.kicker_fr, page?.kicker_en),
-      title: pick(page?.title_fr, page?.title_en) || t('aboutPage.title'),
-      lead: pick(page?.lead_fr, page?.lead_en) || t('aboutPage.lead'),
+      title: text('identity', pick(page?.title_fr, page?.title_en), t('aboutPage.title')),
+      lead: text('identity', pick(page?.lead_fr, page?.lead_en), t('aboutPage.lead')),
       heroCaption: t('aboutPage.heroCaption'),
       stats,
       story: {
-        kicker: pick(page?.story_kicker_fr, page?.story_kicker_en) || t('aboutPage.storyKicker'),
+        kicker: text('identity', pick(page?.story_kicker_fr, page?.story_kicker_en), t('aboutPage.storyKicker')),
         heading:
-          pick(page?.story_title_fr, page?.story_title_en) || t('aboutPage.storyTitle'),
+          text('identity', pick(page?.story_title_fr, page?.story_title_en), t('aboutPage.storyTitle')),
         paragraphs,
       },
       quote: {
@@ -175,32 +190,32 @@ export default function AboutPage() {
       },
       mission: {
         heading:
-          pick(page?.mission_title_fr, page?.mission_title_en) || t('aboutPage.missionKicker'),
-        intro: pick(page?.mission_intro_fr, page?.mission_intro_en) || t('aboutPage.missionIntro'),
+          text('work', pick(page?.mission_title_fr, page?.mission_title_en), t('aboutPage.missionKicker')),
+        intro: text('work', pick(page?.mission_intro_fr, page?.mission_intro_en), t('aboutPage.missionIntro')),
         pillars: mission,
       },
       values: {
         heading:
-          pick(page?.values_kicker_fr, page?.values_kicker_en) || t('aboutPage.values'),
+          text('values', pick(page?.values_kicker_fr, page?.values_kicker_en), t('aboutPage.values')),
         intro: pick(page?.values_intro_fr, page?.values_intro_en),
         items: values,
       },
       vision: {
-        heading: pick(page?.cta_title_fr, page?.cta_title_en) || t('aboutPage.vision'),
-        paragraphs: (pick(page?.cta_text_fr, page?.cta_text_en) || t('aboutPage.visionIntro'))
+        heading: text('work', pick(page?.cta_title_fr, page?.cta_title_en), t('aboutPage.vision')),
+        paragraphs: text('work', pick(page?.cta_text_fr, page?.cta_text_en), t('aboutPage.visionIntro'))
           .split(/\n+/)
           .map((paragraph) => paragraph.trim())
           .filter((paragraph) => paragraph.length > 0),
       },
       funding: {
-        heading: pick(page?.funding_title_fr, page?.funding_title_en) || t('aboutPage.funding'),
-        intro: pick(page?.funding_intro_fr, page?.funding_intro_en) || t('aboutPage.fundingIntro'),
-        note: pick(page?.funding_note_fr, page?.funding_note_en) || t('aboutPage.fundingNote'),
+        heading: text('funding', pick(page?.funding_title_fr, page?.funding_title_en), t('aboutPage.funding')),
+        intro: text('funding', pick(page?.funding_intro_fr, page?.funding_intro_en), t('aboutPage.fundingIntro')),
+        note: text('funding', pick(page?.funding_note_fr, page?.funding_note_en), t('aboutPage.fundingNote')),
         sources: funding,
       },
       team: {
-        heading: pick(page?.team_title_fr, page?.team_title_en) || t('aboutPage.team'),
-        intro: pick(page?.team_text_fr, page?.team_text_en) || t('aboutPage.teamText'),
+        heading: text('team', pick(page?.team_title_fr, page?.team_title_en), t('aboutPage.team')),
+        intro: text('team', pick(page?.team_text_fr, page?.team_text_en), t('aboutPage.teamText')),
       },
       contact: {
         heading: pick(page?.contact_title_fr, page?.contact_title_en) || aboutContactFallback.title,
@@ -210,7 +225,9 @@ export default function AboutPage() {
         hours: pick(page?.contact_hours_fr, page?.contact_hours_en) || aboutContactFallback.hours,
       },
     };
-  }, [content, lang, t]);
+  }, [content, lang, t, sections]);
+
+  const visible = (key: AboutSectionKey) => sections.find((section) => section.section === key)?.visible !== 0;
 
   const contactItems = [
     {
@@ -256,6 +273,7 @@ export default function AboutPage() {
         <div className="site-gutter w-full px-4 pb-16 pt-8 md:px-8 md:pb-20 md:pt-10">
           <div className="mx-auto w-full max-w-4xl">
             <article className="min-w-0">
+              {visible('identity') && <>
               <header className="max-w-3xl">
                 <h2 className="font-heading text-2xl font-bold leading-[1.2] tracking-[-0.01em] text-foreground-950 md:text-[2rem]">
                   {view.title}
@@ -267,10 +285,10 @@ export default function AboutPage() {
                 )}
               </header>
 
-              <figure className="mt-7">
+              {(heroImage || !sections.some((section) => section.section === 'identity' && section.configured === 1)) && <figure className="mt-7">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-background-200">
                   <img
-                    src={heroImage || FALLBACK_HERO}
+                    src={heroImage || DEFAULT_ABOUT_HERO}
                     alt={view.heroCaption}
                     title={view.heroCaption}
                     className="h-full w-full object-cover object-top"
@@ -279,7 +297,7 @@ export default function AboutPage() {
                 <figcaption className="mt-2 font-label text-[10px] uppercase tracking-[0.14em] text-foreground-500">
                   {view.heroCaption}
                 </figcaption>
-              </figure>
+              </figure>}
 
               {view.stats.length > 0 && (
                 <section className="mt-8 bg-foreground-950 px-5 py-6 text-background-50 md:px-7 md:py-7">
@@ -297,26 +315,9 @@ export default function AboutPage() {
                   </dl>
                 </section>
               )}
+              </>}
 
-              <section id="notre-travail" className="mt-10 scroll-mt-24 md:mt-12">
-                <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
-                  {view.mission.heading}
-                </h3>
-                {view.mission.intro && (
-                  <p className="mt-4 text-[15px] leading-[1.9] text-foreground-800">
-                    {view.mission.intro}
-                  </p>
-                )}
-                <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
-                  {view.mission.pillars.map((pillar) => (
-                    <li key={pillar.id} className="pl-1">
-                      <strong className="font-semibold text-foreground-950">{pillar.title}</strong>
-                      {pillar.text ? <> — {pillar.text}</> : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
+              {visible('identity') && <>
               <section id="ligne-editoriale" className="mt-12 scroll-mt-24 md:mt-16">
                 <div className="border-y border-foreground-950/10 py-8 md:py-11">
                   {view.story.kicker && (
@@ -369,7 +370,46 @@ export default function AboutPage() {
                   </div>
                 </figure>
               )}
+              </>}
 
+              {visible('work') && <>
+              <section id="notre-travail" className="mt-10 scroll-mt-24 md:mt-12">
+                <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
+                  {view.mission.heading}
+                </h3>
+                {view.mission.intro && (
+                  <p className="mt-4 text-[15px] leading-[1.9] text-foreground-800">
+                    {view.mission.intro}
+                  </p>
+                )}
+                <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
+                  {view.mission.pillars.map((pillar) => (
+                    <li key={pillar.id} className="pl-1">
+                      <strong className="font-semibold text-foreground-950">{pillar.title}</strong>
+                      {pillar.text ? <> — {pillar.text}</> : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section id="notre-vision" className="mt-10 scroll-mt-24 md:mt-12">
+                <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
+                  {view.vision.heading}
+                </h3>
+                <div className="mt-4 space-y-5">
+                  {view.vision.paragraphs.map((paragraph, position) => (
+                    <p
+                      key={`vision-${position}`}
+                      className="text-[15px] leading-[1.9] text-foreground-800"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </section>
+              </>}
+
+              {visible('values') && (
               <section id="nos-valeurs" className="mt-10 scroll-mt-24 md:mt-12">
                 <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
                   {view.values.heading}
@@ -388,23 +428,9 @@ export default function AboutPage() {
                   ))}
                 </div>
               </section>
+              )}
 
-              <section id="notre-vision" className="mt-10 scroll-mt-24 md:mt-12">
-                <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
-                  {view.vision.heading}
-                </h3>
-                <div className="mt-4 space-y-5">
-                  {view.vision.paragraphs.map((paragraph, position) => (
-                    <p
-                      key={`vision-${position}`}
-                      className="text-[15px] leading-[1.9] text-foreground-800"
-                    >
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
-              </section>
-
+              {visible('funding') && (
               <section id="financement" className="mt-10 scroll-mt-24 md:mt-12">
                 <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
                   {view.funding.heading}
@@ -413,6 +439,9 @@ export default function AboutPage() {
                   <p className="mt-4 text-[15px] leading-[1.9] text-foreground-800">
                     {view.funding.intro}
                   </p>
+                )}
+                {fundingImage && (
+                  <img src={fundingImage} alt={view.funding.heading} className="mt-5 w-full object-cover" />
                 )}
                 <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
                   {view.funding.sources.map((source) => (
@@ -444,7 +473,9 @@ export default function AboutPage() {
                   </button>
                 </div>
               </section>
+              )}
 
+              {visible('team') && (
               <section id="equipe" className="mt-10 scroll-mt-24 md:mt-12">
                 <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                   <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
@@ -490,10 +521,14 @@ export default function AboutPage() {
                           {member.role}
                         </p>
                       )}
+                      {member.bio && (
+                        <p className="mt-2 text-[12px] leading-relaxed text-foreground-700">{member.bio}</p>
+                      )}
                     </li>
                   ))}
                 </ul>
               </section>
+              )}
 
               <section id="nous-contacter" className="mt-10 scroll-mt-24 md:mt-12">
                 <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">

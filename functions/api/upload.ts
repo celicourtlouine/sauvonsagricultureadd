@@ -23,6 +23,7 @@ const ALLOWED_FOLDERS = new Set([
   'about/header',
   'about/team',
   'about/donate',
+  'about/funding',
 ]);
 
 const errorResponse = (error: string, status: number): Response =>

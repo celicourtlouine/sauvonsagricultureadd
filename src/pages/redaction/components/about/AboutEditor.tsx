@@ -2,18 +2,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   aboutImageUrl,
+  DEFAULT_ABOUT_HERO,
   aboutPageSupportsContact,
-  deleteAboutBlocks,
   emptyAboutPage,
   fetchAboutContent,
   groupBlocks,
   newBlock,
-  saveAboutBlocks,
-  saveAboutPage,
+  saveAboutSection,
   toBlockDraft,
   type AboutBlockDraft,
   type AboutBlockKind,
   type AboutPageDraft,
+  type AboutSection,
+  type AboutSectionKey,
 } from '@/lib/about';
 import {
   AboutImageField,
@@ -21,6 +22,9 @@ import {
   aboutLabelClass,
 } from '@/pages/redaction/components/about/AboutFields';
 import AboutBlockCard from '@/pages/redaction/components/about/AboutBlockCard';
+import fr from '@/i18n/local/fr/common';
+import en from '@/i18n/local/en/common';
+import { aboutTeam, aboutValues } from '@/mocks/about';
 
 interface FieldDef {
   base: string;
@@ -51,7 +55,7 @@ const SECTIONS: SectionDef[] = [
   {
     key: 'identity',
     title: '1 · Qui sommes-nous (en tête)',
-    hint: 'Le sur-titre, le grand titre et le chapeau affichés en haut de la page. La photo d’en-tête se règle dans la colonne de droite.',
+    hint: 'Présentez le média, son histoire et ses photos.',
     groups: [
       {
         key: 'identity-fields',
@@ -85,7 +89,7 @@ const SECTIONS: SectionDef[] = [
   {
     key: 'work',
     title: '2 · Notre travail',
-    hint: 'Le titre et l’introduction de la section « Notre travail », puis la liste des engagements.',
+    hint: 'Présentez vos activités, vos engagements et votre vision.',
     groups: [
       {
         key: 'work-fields',
@@ -94,7 +98,7 @@ const SECTIONS: SectionDef[] = [
             base: 'mission_title',
             label: 'Titre de la section',
             enLabel: 'Section heading',
-            placeholder: 'Notre travail',
+            placeholder: 'Ce que nous faisons',
           },
           {
             base: 'mission_intro',
@@ -349,7 +353,44 @@ const SECTIONS: SectionDef[] = [
   },
 ];
 
-const BLOCK_KINDS: AboutBlockKind[] = ['stat', 'mission', 'value', 'funding', 'team'];
+const EDITOR_SECTIONS: SectionDef[] = [
+  { ...SECTIONS[0], title: '1 · Qui sommes-nous ?', groups: [...SECTIONS[0].groups, ...SECTIONS[2].groups] },
+  { ...SECTIONS[1], title: '2 · Ce que nous faisons', groups: [...SECTIONS[1].groups, ...SECTIONS[4].groups] },
+  { ...SECTIONS[3], title: '3 · Nos valeurs' },
+  { ...SECTIONS[5], title: '4 · Notre modèle de financement' },
+  { ...SECTIONS[6], title: '5 · Notre équipe' },
+];
+
+const defaultBlocks = (kind: AboutBlockKind): AboutBlockDraft[] => {
+  const make = (index: number) => ({ ...newBlock(kind, index + 1), id: crypto.randomUUID() });
+  if (kind === 'value') return aboutValues.map((value, index) => ({
+    ...make(index), meta: value.icon, title_fr: value.title.fr, title_en: value.title.en,
+    text_fr: value.text.fr, text_en: value.text.en,
+  }));
+  if (kind === 'team') return aboutTeam.map((member, index) => ({
+    ...make(index), title_fr: member.name, title_en: member.name,
+    subtitle_fr: member.role.fr, subtitle_en: member.role.en,
+    text_fr: member.bio.fr, text_en: member.bio.en, image_url: member.image,
+  }));
+  if (kind === 'mission') return ([1, 2, 3] as const).map((number, index) => ({
+    ...make(index), title_fr: fr[`aboutPage.mission${number}Title`], title_en: en[`aboutPage.mission${number}Title`],
+    text_fr: fr[`aboutPage.mission${number}Text`], text_en: en[`aboutPage.mission${number}Text`],
+  }));
+  if (kind === 'funding') return ([1, 2, 3, 4] as const).map((number, index) => ({
+    ...make(index), meta: ['45', '25', '20', '10'][index],
+    title_fr: fr[`aboutPage.funding${number}Name`], title_en: en[`aboutPage.funding${number}Name`],
+    text_fr: fr[`aboutPage.funding${number}Text`], text_en: en[`aboutPage.funding${number}Text`],
+  }));
+  return [];
+};
+
+const pageDefaults = {
+  identity: { kicker: 'aboutPage.kicker', title: 'aboutPage.title', lead: 'aboutPage.lead', story_kicker: 'aboutPage.storyKicker', story_title: 'aboutPage.storyTitle', story1: 'aboutPage.story1', story2: 'aboutPage.story2' },
+  work: { mission_title: 'aboutPage.missionKicker', mission_intro: 'aboutPage.missionIntro', cta_title: 'aboutPage.vision', cta_text: 'aboutPage.visionIntro' },
+  values: { values_kicker: 'aboutPage.values' },
+  funding: { funding_title: 'aboutPage.funding', funding_intro: 'aboutPage.fundingIntro', funding_note: 'aboutPage.fundingNote' },
+  team: { team_title: 'aboutPage.team', team_text: 'aboutPage.teamText' },
+} as const;
 
 export default function AboutEditor() {
   const [page, setPage] = useState<AboutPageDraft>(emptyAboutPage());
@@ -361,7 +402,10 @@ export default function AboutEditor() {
     mission: [],
     funding: [],
   });
-  const [deleted, setDeleted] = useState<string[]>([]);
+  const [deleted, setDeleted] = useState<Partial<Record<AboutBlockKind, string[]>>>({});
+  const [sections, setSections] = useState<AboutSection[]>([]);
+  const [fundingPreview, setFundingPreview] = useState('');
+  const [fundingImage, setFundingImage] = useState<{ image_path: string | null; image_url: string | null }>({ image_path: null, image_url: null });
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [heroPreview, setHeroPreview] = useState('');
   const [storyPreview, setStoryPreview] = useState('');
@@ -371,31 +415,52 @@ export default function AboutEditor() {
   const [notice, setNotice] = useState('');
   const [showEn, setShowEn] = useState(false);
   const [contactReady, setContactReady] = useState(true);
-  const [hasSavedPage, setHasSavedPage] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { page: row, blocks: rows } = await fetchAboutContent();
+      const { page: row, blocks: rows, sections: savedSections } = await fetchAboutContent();
       const grouped = groupBlocks(row, rows);
-      setPage(grouped.page ?? emptyAboutPage());
+      const draft = grouped.page ?? emptyAboutPage();
+      const hasStory = Boolean(draft.story1_fr?.trim() || draft.story2_fr?.trim() || draft.story3_fr?.trim());
+      if (!draft.hero_path && !draft.hero_url && !savedSections.some((item) => item.section === 'identity' && item.configured === 1)) {
+        draft.hero_url = DEFAULT_ABOUT_HERO;
+      }
+      for (const [section, defaults] of Object.entries(pageDefaults)) {
+        if (savedSections.some((item) => item.section === section && item.configured === 1)) continue;
+        for (const [base, translation] of Object.entries(defaults)) {
+          if (hasStory && (base === 'story1' || base === 'story2')) continue;
+          const frKey = `${base}_fr` as keyof AboutPageDraft;
+          const enKey = `${base}_en` as keyof AboutPageDraft;
+          if (!draft[frKey]) {
+            draft[frKey] = fr[translation];
+            if (!draft[enKey]) draft[enKey] = en[translation];
+          }
+        }
+      }
+      setPage(draft);
+      const initialBlocks = (section: AboutSectionKey, kind: AboutBlockKind, items: typeof rows) =>
+        items.length || savedSections.some((item) => item.section === section && item.configured === 1)
+          ? items.map(toBlockDraft) : defaultBlocks(kind);
       setBlocks({
         stat: grouped.stats.map(toBlockDraft),
         timeline: grouped.timeline.map(toBlockDraft),
-        value: grouped.values.map(toBlockDraft),
-        team: grouped.team.map(toBlockDraft),
-        mission: grouped.mission.map(toBlockDraft),
-        funding: grouped.funding.map(toBlockDraft),
+        value: initialBlocks('values', 'value', grouped.values),
+        team: initialBlocks('team', 'team', grouped.team),
+        mission: initialBlocks('work', 'mission', grouped.mission),
+        funding: initialBlocks('funding', 'funding', grouped.funding),
       });
-      setDeleted([]);
-      setContactReady(aboutPageSupportsContact(row));
-      setHasSavedPage(Boolean(row));
+      setDeleted({});
+      setSections(savedSections);
+      setContactReady(!row || aboutPageSupportsContact(row));
+      const funding = savedSections.find((section) => section.section === 'funding');
+      setFundingImage({ image_path: funding?.image_path ?? null, image_url: funding?.image_url ?? null });
+      setFundingPreview(funding ? await aboutImageUrl(funding) : '');
 
-      if (row) {
+      if (draft.hero_path || draft.hero_url) {
         const heroUrl =
-          row.hero_path || row.hero_url
-            ? await aboutImageUrl({ image_path: row.hero_path, image_url: row.hero_url })
-            : '';
+          await aboutImageUrl({ image_path: draft.hero_path, image_url: draft.hero_url });
         setHeroPreview(heroUrl);
       } else {
         setHeroPreview('');
@@ -418,6 +483,7 @@ export default function AboutEditor() {
       setPreviews(Object.fromEntries(entries));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Impossible de charger la page À propos.');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -443,14 +509,17 @@ export default function AboutEditor() {
   const addBlock = (kind: AboutBlockKind) => {
     setBlocks((current) => ({
       ...current,
-      [kind]: [...current[kind], newBlock(kind, current[kind].length + 1)],
+      [kind]: [...current[kind], { ...newBlock(kind, current[kind].length + 1), id: crypto.randomUUID() }],
     }));
     setNotice('');
   };
 
   const removeBlock = (kind: AboutBlockKind, index: number) => {
     const target = blocks[kind][index];
-    if (target?.id) setDeleted((current) => [...current, target.id as string]);
+    if (target?.id) {
+      const id = target.id;
+      setDeleted((current) => ({ ...current, [kind]: [...(current[kind] ?? []), id] }));
+    }
     setBlocks((current) => ({
       ...current,
       [kind]: current[kind].filter((_, i) => i !== index),
@@ -469,31 +538,41 @@ export default function AboutEditor() {
     });
   };
 
-  const save = async () => {
+  const save = async (section: SectionDef, visible = true) => {
     setError('');
     setNotice('');
-
-    if (!page.title_fr.trim()) {
-      setError('Le titre principal est obligatoire.');
-      return;
-    }
-
     setSaving(true);
     try {
-      await saveAboutPage(page, { includeContact: contactReady });
-
-      const ordered: AboutBlockDraft[] = BLOCK_KINDS.flatMap((kind) =>
-        blocks[kind].map((block, index) => ({
-          ...block,
-          kind,
-          sort_order: index + 1,
-        })),
-      );
-      await saveAboutBlocks(ordered);
-      if (deleted.length > 0) await deleteAboutBlocks(deleted);
-
-      await load();
-      setNotice('Page À propos enregistrée. Les changements sont visibles en ligne.');
+      const key = section.key as AboutSectionKey;
+      const kind = section.groups.find((group) => group.kind)?.kind;
+      const currentSection = sections.find((item) => item.section === key);
+      const fields: Partial<AboutPageDraft> = {};
+      if (visible) {
+        for (const group of section.groups) {
+          if (group.key === 'team-contact' && !contactReady) continue;
+          for (const field of group.fields ?? []) {
+            for (const suffix of ['fr', 'en'] as const) {
+              const fieldKey = `${field.base}_${suffix}` as keyof AboutPageDraft;
+              fields[fieldKey] = page[fieldKey];
+            }
+          }
+        }
+        if (key === 'identity') {
+          fields.hero_path = page.hero_path;
+          fields.hero_url = page.hero_url;
+          fields.story_image_path = page.story_image_path;
+          fields.story_image_url = page.story_image_url;
+        }
+      }
+      const image = key === 'funding'
+        ? (visible ? fundingImage : { image_path: currentSection?.image_path ?? null, image_url: currentSection?.image_url ?? null })
+        : { image_path: null, image_url: null };
+      await saveAboutSection(key, visible, fields, visible && kind ? blocks[kind] : [], visible && kind ? deleted[kind] ?? [] : [], image);
+      setSections((current) => [...current.filter((item) => item.section !== key), {
+        section: key, visible: visible ? 1 : 0, configured: visible ? 1 : currentSection?.configured ?? 0, ...image,
+      }]);
+      if (visible && kind) setDeleted((current) => ({ ...current, [kind]: [] }));
+      setNotice(visible ? 'Section enregistrée.' : 'Section retirée de la page. Vous pouvez la rétablir.');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Enregistrement impossible.');
     } finally {
@@ -512,14 +591,15 @@ export default function AboutEditor() {
     );
   }
 
+  if (loadFailed) return <p role="alert" className="py-8 text-accent-700">{error}</p>;
+
   return (
     <div className="py-8">
       <div className="flex flex-col gap-3 border-b border-foreground-950/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-heading text-2xl font-extrabold tracking-tight">Page À propos</h2>
           <p className="mt-1 max-w-2xl text-sm text-foreground-600">
-            Sept sections, dans l’ordre de la page. Aucun texte n’est limité en caractères.
-            Enregistrez, puis ouvrez la page pour vérifier le résultat.
+            Cinq sections indépendantes, dans l’ordre de la page. Enregistrez chaque section séparément.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -532,17 +612,6 @@ export default function AboutEditor() {
             </span>
             Voir la page
           </Link>
-          <button
-            type="button"
-            onClick={() => void save()}
-            disabled={saving}
-            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap bg-primary-800 px-4 py-2.5 font-label text-[11px] font-extrabold uppercase tracking-[0.14em] text-background-50 transition-colors hover:bg-primary-900 disabled:opacity-60"
-          >
-            <span className="flex h-4 w-4 items-center justify-center">
-              <i className={saving ? 'ri-loader-4-line animate-spin' : 'ri-save-3-line'} />
-            </span>
-            {saving ? 'Enregistrement…' : 'Enregistrer'}
-          </button>
         </div>
       </div>
 
@@ -557,30 +626,46 @@ export default function AboutEditor() {
         </p>
       )}
 
-      {!hasSavedPage && (
-        <div className="warning-colors mt-5 border-l-2 border-accent-600 bg-accent-50 px-3 py-2.5 text-sm leading-relaxed text-accent-900">
-          <p className="font-label text-[10px] font-extrabold uppercase tracking-[0.16em]">
-            Première modification
-          </p>
-          <p className="mt-1">
-            Les champs sont encore vides : la page affiche aujourd’hui ses textes de départ. Tout ce
-            que vous saisissez ici remplace ces textes, et un champ laissé vide conserve le texte
-            d’origine.
-          </p>
-        </div>
-      )}
-
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
-          {SECTIONS.map((section) => (
+          {EDITOR_SECTIONS.map((section) => (
             <section
               key={section.key}
               className="border border-foreground-950/15 bg-background-100 p-4 md:p-5"
             >
               <h3 className="font-heading text-base font-extrabold tracking-tight">{section.title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-foreground-600">{section.hint}</p>
+              {sections.find((item) => item.section === section.key)?.visible === 0 && (
+                <p className="mt-2 text-sm text-accent-700">Cette section est retirée de la page.</p>
+              )}
 
               <div className="mt-4 space-y-5">
+                {section.key === 'identity' && (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <AboutImageField id="hero_image" label="Photo d’en-tête" folder="header"
+                      imagePath={page.hero_path} imageUrl={page.hero_url ?? ''} preview={heroPreview}
+                      onChange={(next) => {
+                        setPage((current) => ({ ...current, hero_path: next.image_path, hero_url: next.image_url }));
+                        setHeroPreview(next.preview);
+                      }} />
+                    <AboutImageField id="story_image" label="Photo de la ligne éditoriale" folder="header"
+                      imagePath={page.story_image_path} imageUrl={page.story_image_url ?? ''} preview={storyPreview}
+                      onChange={(next) => {
+                        setPage((current) => ({ ...current, story_image_path: next.image_path, story_image_url: next.image_url }));
+                        setStoryPreview(next.preview);
+                      }} />
+                  </div>
+                )}
+                {section.key === 'funding' && (
+                  <AboutImageField id="funding_image" label="Photo du financement" folder="funding"
+                    imagePath={fundingImage.image_path}
+                    imageUrl={fundingImage.image_url ?? ''}
+                    preview={fundingPreview}
+                    onChange={(next) => {
+                      setFundingPreview(next.preview);
+                      setFundingImage({ image_path: next.image_path, image_url: next.image_url });
+                    }} />
+                )}
                 {section.groups.map((group, groupIndex) => (
                   <div
                     key={group.key}
@@ -597,6 +682,19 @@ export default function AboutEditor() {
                               {group.hint}
                             </p>
                           )}
+                        </div>
+                        <div className="mt-5 flex flex-wrap gap-3 border-t border-foreground-950/10 pt-4">
+                          <button type="button" disabled={saving} onClick={() => void save(section)}
+                            className="bg-primary-800 px-4 py-2 font-label text-xs font-bold text-background-50 disabled:opacity-60">
+                            Enregistrer cette section
+                          </button>
+                          <button type="button" disabled={saving || sections.find((item) => item.section === section.key)?.visible === 0}
+                            onClick={() => {
+                              if (window.confirm('Supprimer cette section de la page ? Son contenu restera disponible pour la rétablir.')) void save(section, false);
+                            }}
+                            className="border border-accent-700 px-4 py-2 font-label text-xs font-bold text-accent-700 disabled:opacity-50">
+                            Supprimer de la page
+                          </button>
                         </div>
                         {group.kind && (
                           <button
@@ -702,48 +800,6 @@ export default function AboutEditor() {
 
         <aside className="space-y-5">
           <div className="border border-foreground-950/15 bg-background-100 p-4">
-            <AboutImageField
-              id="hero_image"
-              label="Photo d’en-tête"
-              folder="header"
-              imagePath={page.hero_path}
-              imageUrl={page.hero_url ?? ''}
-              preview={heroPreview}
-              onChange={(next) => {
-                setPage((current) => ({
-                  ...current,
-                  hero_path: next.image_path,
-                  hero_url: next.image_url,
-                }));
-                setHeroPreview(next.preview);
-                setNotice('');
-              }}
-              hint="Photo à l’horizontale, format paysage 16/9 idéalement."
-            />
-          </div>
-
-          <div className="border border-foreground-950/15 bg-background-100 p-4">
-            <AboutImageField
-              id="story_image"
-              label="Photo de la ligne éditoriale"
-              folder="header"
-              imagePath={page.story_image_path}
-              imageUrl={page.story_image_url ?? ''}
-              preview={storyPreview}
-              onChange={(next) => {
-                setPage((current) => ({
-                  ...current,
-                  story_image_path: next.image_path,
-                  story_image_url: next.image_url,
-                }));
-                setStoryPreview(next.preview);
-                setNotice('');
-              }}
-              hint="Photo à l’horizontale, format paysage 16/9 idéalement."
-            />
-          </div>
-
-          <div className="border border-foreground-950/15 bg-background-100 p-4">
             <span className={aboutLabelClass}>Version anglaise</span>
             <p className="mt-1.5 text-xs leading-relaxed text-foreground-600">
               Le site s’affiche en français et en anglais. Activez la version anglaise pour saisir les
@@ -785,7 +841,7 @@ export default function AboutEditor() {
                 <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-accent-700">
                   <i className="ri-check-line" />
                 </span>
-                Un champ laissé vide conserve le texte d’origine de la page.
+                Enregistrez chaque section séparément. Une section retirée peut être rétablie en l’enregistrant.
               </li>
             </ul>
           </div>

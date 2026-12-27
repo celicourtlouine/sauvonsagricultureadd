@@ -246,7 +246,7 @@ export default {
   'aboutPage.sections': 'Rubriques',
   'aboutPage.navigation': 'Navigation',
   'aboutPage.jump': 'Sur cette page',
-  'aboutPage.missionKicker': 'Notre travail',
+  'aboutPage.missionKicker': 'Ce que nous faisons',
   'aboutPage.valuesKicker': 'Charte éditoriale',
   'aboutPage.fundingKicker': 'Transparence',
   'aboutPage.teamKicker': 'La rédaction',

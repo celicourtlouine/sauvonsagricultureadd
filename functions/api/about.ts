@@ -6,16 +6,18 @@ interface Env {
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
   try {
-    const [pageResult, blocksResult] = await Promise.all([
+    const [pageResult, blocksResult, sectionsResult] = await Promise.all([
       context.env.DB.prepare('SELECT * FROM about_page WHERE id = 1').all(),
       context.env.DB.prepare(
         'SELECT * FROM about_blocks ORDER BY kind ASC, sort_order ASC',
       ).all(),
+      context.env.DB.prepare('SELECT * FROM about_sections').all(),
     ]);
 
     return Response.json({
       page: pageResult.results?.[0] ?? null,
       blocks: blocksResult.results ?? [],
+      sections: sectionsResult.results ?? [],
     });
   } catch (error) {
     console.error('Échec de lecture du contenu À propos dans D1', error);

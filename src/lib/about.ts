@@ -2,6 +2,17 @@ import { resolveR2ImageUrl, uploadImageToR2 } from '@/lib/r2Storage';
 import { requestApi } from '@/lib/apiClient';
 
 export type AboutBlockKind = 'stat' | 'timeline' | 'value' | 'team' | 'mission' | 'funding';
+export type AboutSectionKey = 'identity' | 'work' | 'values' | 'funding' | 'team';
+export const DEFAULT_ABOUT_HERO =
+  'https://readdy.ai/api/search-image?query=Haitian%20farmers%20walking%20between%20green%20crop%20rows%20in%20a%20rural%20valley%20at%20golden%20hour%2C%20documentary%20photojournalism%20with%20warm%20earthy%20tones%2C%20wide%20editorial%20composition%2C%20authentic%20candid%20moment&width=1600&height=900&seq=sla-about-editorial-hero&orientation=landscape';
+
+export interface AboutSection {
+  section: AboutSectionKey;
+  visible: number;
+  configured: number;
+  image_path: string | null;
+  image_url: string | null;
+}
 
 export interface AboutPageRow {
   id: number;
@@ -283,12 +294,9 @@ export async function fetchAboutBlocks(): Promise<AboutBlock[]> {
 export async function fetchAboutContent(): Promise<{
   page: AboutPageRow | null;
   blocks: AboutBlock[];
+  sections: AboutSection[];
 }> {
-  try {
-    return await requestApi<{ page: AboutPageRow | null; blocks: AboutBlock[] }>('/api/about');
-  } catch {
-    return { page: null, blocks: [] };
-  }
+  return requestApi<{ page: AboutPageRow | null; blocks: AboutBlock[]; sections: AboutSection[] }>('/api/about');
 }
 
 const cleanBlock = (draft: AboutBlockDraft) => ({
@@ -305,6 +313,26 @@ const cleanBlock = (draft: AboutBlockDraft) => ({
   image_url: draft.image_path ? null : draft.image_url.trim() ? draft.image_url.trim() : null,
   updated_at: new Date().toISOString(),
 });
+
+export async function saveAboutSection(
+  section: AboutSectionKey,
+  visible: boolean,
+  fields: Partial<AboutPageDraft>,
+  blocks: AboutBlockDraft[],
+  deleted: string[],
+  image: { image_path: string | null; image_url: string | null },
+): Promise<void> {
+  await requestApi<{ success: boolean }>('/api/about/sections', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      section, visible, fields,
+      blocks: blocks.map((block, index) => ({ id: block.id, ...cleanBlock({ ...block, sort_order: index + 1 }) })),
+      deleted,
+      ...image,
+    }),
+  });
+}
 
 export async function saveAboutBlocks(blocks: AboutBlockDraft[]): Promise<void> {
   if (blocks.length === 0) return;
@@ -361,7 +389,7 @@ export async function deleteAboutBlocks(ids: string[]): Promise<void> {
 
 export async function uploadAboutImage(
   file: File,
-  folder: 'header' | 'team' | 'donate',
+  folder: 'header' | 'team' | 'donate' | 'funding',
 ): Promise<string> {
   return uploadImageToR2(file, `about/${folder}`);
 }

@@ -15,7 +15,7 @@ const BLOCK_KINDS = new Set([
   'donate',
 ]);
 
-interface AboutBlockInput {
+export interface AboutBlockInput {
   id: string;
   kind: string;
   sort_order: number;
@@ -46,7 +46,7 @@ const getText = (
   return value.trim();
 };
 
-const parseBlock = (value: unknown): AboutBlockInput => {
+export const parseBlock = (value: unknown): AboutBlockInput => {
   if (!isRecord(value)) throw new Error('Bloc À propos invalide.');
   const kind = typeof value.kind === 'string' ? value.kind : '';
   if (!BLOCK_KINDS.has(kind)) throw new Error('Type de bloc invalide.');

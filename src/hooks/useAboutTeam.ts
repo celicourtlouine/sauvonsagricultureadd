@@ -33,10 +33,10 @@ export function useAboutTeam() {
 
     const load = async () => {
       try {
-        const { page, blocks } = await fetchAboutContent();
+        const { page, blocks, sections } = await fetchAboutContent();
         const teamBlocks = groupBlocks(page, blocks).team;
 
-        if (teamBlocks.length === 0) {
+        if (teamBlocks.length === 0 && !sections.some((section) => section.section === 'team' && section.configured === 1)) {
           if (active) setMembers(fallback());
           return;
         }
@@ -52,7 +52,8 @@ export function useAboutTeam() {
         );
 
         if (active) setMembers(resolved);
-      } catch {
+      } catch (error) {
+        console.error('Impossible de charger l’équipe.', error);
         if (active) setMembers(fallback());
       } finally {
         if (active) setLoading(false);

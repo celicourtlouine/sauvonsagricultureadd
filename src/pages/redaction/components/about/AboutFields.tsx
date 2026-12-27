@@ -77,7 +77,7 @@ const MAX_SIZE = 5 * 1024 * 1024;
 interface ImageProps {
   id: string;
   label: string;
-  folder: 'header' | 'team' | 'donate';
+  folder: 'header' | 'team' | 'donate' | 'funding';
   imagePath: string | null;
   imageUrl: string;
   preview: string;
