@@ -12,6 +12,8 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const { onRequestPut } = await vite.ssrLoadModule('/functions/api/about/sections.ts');
+const { onRequestGet } = await vite.ssrLoadModule('/functions/api/about.ts');
+const upload = await vite.ssrLoadModule('/functions/api/upload.ts');
 const schema = readFileSync('schema_d1.sql', 'utf8');
 const migration = readFileSync('migrations/0003_about_sections.sql', 'utf8');
 
@@ -126,6 +128,86 @@ test('rolls back the whole section if a block id belongs to another kind', async
     assert.equal(response.status, 500);
     assert.equal(sqlite.prepare('SELECT funding_title_fr FROM about_page WHERE id = 1').get().funding_title_fr, null);
     assert.equal(sqlite.prepare("SELECT kind FROM about_blocks WHERE id = 'm1'").get().kind, 'team');
+  } finally {
+    sqlite.close();
+  }
+});
+
+test('work and values images are uploaded, saved, read and removed independently', async () => {
+  const { sqlite, db } = setup();
+  const objects = new Map();
+  const env = {
+    DB: db,
+    BUCKET: {
+      async put(key, bytes) { objects.set(key, bytes); },
+      async delete(key) { objects.delete(key); },
+    },
+  };
+  try {
+    const keys = {};
+    for (const section of ['work', 'values']) {
+      const form = new FormData();
+      form.set('file', new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], 'photo.png', { type: 'image/png' }));
+      form.set('folder', `about/${section}`);
+      const response = await upload.onRequestPost({
+        request: new Request('https://example.test/api/upload', {
+          method: 'POST',
+          headers: { Origin: 'https://example.test', Cookie: `sla_session=${'a'.repeat(64)}` },
+          body: form,
+        }),
+        env,
+      });
+      assert.equal(response.status, 200);
+      keys[section] = (await response.json()).key;
+      assert.match(keys[section], new RegExp(`^r2:about/${section}/`));
+      assert.equal((await onRequestPut({
+        request: request(payload(section, { image_path: keys[section] })), env,
+      })).status, 200);
+    }
+
+    const loaded = await (await onRequestGet({ env, request: new Request('https://example.test/api/about') })).json();
+    assert.equal(loaded.sections.find((section) => section.section === 'work').image_path, keys.work);
+    assert.equal(loaded.sections.find((section) => section.section === 'values').image_path, keys.values);
+    assert.equal((await onRequestPut({
+      request: request(payload('values', { visible: false })), env,
+    })).status, 200);
+    assert.equal(sqlite.prepare("SELECT image_path FROM about_sections WHERE section = 'values'").get().image_path, keys.values);
+    assert.equal((await onRequestPut({
+      request: request(payload('work')), env,
+    })).status, 200);
+    assert.equal(sqlite.prepare("SELECT image_path FROM about_sections WHERE section = 'work'").get().image_path, null);
+    assert.equal(sqlite.prepare("SELECT image_path FROM about_sections WHERE section = 'values'").get().image_path, keys.values);
+
+    for (const key of Object.values(keys)) {
+      const response = await upload.onRequestDelete({
+        request: new Request(`https://example.test/api/upload?key=${encodeURIComponent(key)}`, {
+          method: 'DELETE', headers: { Origin: 'https://example.test', Cookie: `sla_session=${'a'.repeat(64)}` },
+        }),
+        env,
+      });
+      assert.equal(response.status, 200);
+    }
+    assert.equal(objects.size, 0);
+  } finally {
+    sqlite.close();
+  }
+});
+
+test('work and values accept image URLs but unrelated sections reject images', async () => {
+  const { sqlite, db } = setup();
+  try {
+    for (const section of ['work', 'values']) {
+      const url = `https://example.test/${section}.png`;
+      const response = await onRequestPut({
+        request: request(payload(section, { image_url: url })), env: { DB: db },
+      });
+      assert.equal(response.status, 200);
+      assert.equal(sqlite.prepare('SELECT image_url FROM about_sections WHERE section = ?').get(section).image_url, url);
+    }
+    const response = await onRequestPut({
+      request: request(payload('team', { image_url: 'https://example.test/team.png' })), env: { DB: db },
+    });
+    assert.equal(response.status, 400);
   } finally {
     sqlite.close();
   }

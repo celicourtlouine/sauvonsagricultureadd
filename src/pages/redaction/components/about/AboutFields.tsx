@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
-import { uploadAboutImage } from '@/lib/about';
+import { uploadAboutImage, type AboutImageSection } from '@/lib/about';
 
 export const aboutInputClass =
   'box-border mt-1.5 w-full border border-foreground-950/20 bg-background-50 px-2.5 py-2 text-sm text-foreground-900 placeholder:text-foreground-400 focus:border-primary-600 focus:outline-none';
@@ -77,7 +77,7 @@ const MAX_SIZE = 5 * 1024 * 1024;
 interface ImageProps {
   id: string;
   label: string;
-  folder: 'header' | 'team' | 'donate' | 'funding';
+  folder: 'header' | 'team' | 'donate' | AboutImageSection;
   imagePath: string | null;
   imageUrl: string;
   preview: string;

@@ -14,6 +14,7 @@ import {
   fetchAboutContent,
   groupBlocks,
   type AboutContent,
+  type AboutImageSection,
   type AboutSection,
   type AboutSectionKey,
 } from '@/lib/about';
@@ -24,7 +25,9 @@ export default function AboutPage() {
   const [sections, setSections] = useState<AboutSection[]>([]);
   const [heroImage, setHeroImage] = useState('');
   const [storyImage, setStoryImage] = useState('');
-  const [fundingImage, setFundingImage] = useState('');
+  const [sectionImages, setSectionImages] = useState<Record<AboutImageSection, string>>({
+    work: '', values: '', funding: '',
+  });
   const [donateOpen, setDonateOpen] = useState(false);
   const { members: teamMembers } = useAboutTeam();
 
@@ -38,11 +41,13 @@ export default function AboutPage() {
         if (!active) return;
         setContent(grouped);
         setSections(savedSections);
-        const funding = savedSections.find((section) => section.section === 'funding');
-        if (funding) {
-          const url = await aboutImageUrl(funding);
-          if (active) setFundingImage(url);
-        }
+        const images: Record<AboutImageSection, string> = { work: '', values: '', funding: '' };
+        await Promise.all(savedSections.map(async (section) => {
+          if (section.section === 'work' || section.section === 'values' || section.section === 'funding') {
+            images[section.section] = await aboutImageUrl(section);
+          }
+        }));
+        if (active) setSectionImages(images);
 
         if (page && (page.hero_path || page.hero_url)) {
           const url = await aboutImageUrl({ image_path: page.hero_path, image_url: page.hero_url });
@@ -382,6 +387,9 @@ export default function AboutPage() {
                     {view.mission.intro}
                   </p>
                 )}
+                {sectionImages.work && (
+                  <img src={sectionImages.work} alt={view.mission.heading} className="mt-5 w-full object-cover" />
+                )}
                 <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
                   {view.mission.pillars.map((pillar) => (
                     <li key={pillar.id} className="pl-1">
@@ -419,6 +427,9 @@ export default function AboutPage() {
                     {view.values.intro}
                   </p>
                 )}
+                {sectionImages.values && (
+                  <img src={sectionImages.values} alt={view.values.heading} className="mt-5 w-full object-cover" />
+                )}
                 <div className="mt-4 space-y-5">
                   {view.values.items.map((value) => (
                     <p key={value.id} className="text-[15px] leading-[1.9] text-foreground-800">
@@ -440,8 +451,8 @@ export default function AboutPage() {
                     {view.funding.intro}
                   </p>
                 )}
-                {fundingImage && (
-                  <img src={fundingImage} alt={view.funding.heading} className="mt-5 w-full object-cover" />
+                {sectionImages.funding && (
+                  <img src={sectionImages.funding} alt={view.funding.heading} className="mt-5 w-full object-cover" />
                 )}
                 <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
                   {view.funding.sources.map((source) => (

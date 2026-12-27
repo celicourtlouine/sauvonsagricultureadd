@@ -12,6 +12,7 @@ import {
   toBlockDraft,
   type AboutBlockDraft,
   type AboutBlockKind,
+  type AboutImageSection,
   type AboutPageDraft,
   type AboutSection,
   type AboutSectionKey,
@@ -361,6 +362,27 @@ const EDITOR_SECTIONS: SectionDef[] = [
   { ...SECTIONS[6], title: '5 · Notre équipe' },
 ];
 
+const IMAGE_SECTIONS: Record<AboutImageSection, string> = {
+  work: 'Photo de ce que nous faisons',
+  values: 'Photo de nos valeurs',
+  funding: 'Photo du financement',
+};
+
+const isImageSection = (key: string): key is AboutImageSection =>
+  Object.prototype.hasOwnProperty.call(IMAGE_SECTIONS, key);
+
+interface SectionImageDraft {
+  image_path: string | null;
+  image_url: string | null;
+  preview: string;
+}
+
+const emptySectionImages = (): Record<AboutImageSection, SectionImageDraft> => ({
+  work: { image_path: null, image_url: null, preview: '' },
+  values: { image_path: null, image_url: null, preview: '' },
+  funding: { image_path: null, image_url: null, preview: '' },
+});
+
 const defaultBlocks = (kind: AboutBlockKind): AboutBlockDraft[] => {
   const make = (index: number) => ({ ...newBlock(kind, index + 1), id: crypto.randomUUID() });
   if (kind === 'value') return aboutValues.map((value, index) => ({
@@ -404,8 +426,7 @@ export default function AboutEditor() {
   });
   const [deleted, setDeleted] = useState<Partial<Record<AboutBlockKind, string[]>>>({});
   const [sections, setSections] = useState<AboutSection[]>([]);
-  const [fundingPreview, setFundingPreview] = useState('');
-  const [fundingImage, setFundingImage] = useState<{ image_path: string | null; image_url: string | null }>({ image_path: null, image_url: null });
+  const [sectionImages, setSectionImages] = useState(emptySectionImages);
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [heroPreview, setHeroPreview] = useState('');
   const [storyPreview, setStoryPreview] = useState('');
@@ -454,9 +475,17 @@ export default function AboutEditor() {
       setDeleted({});
       setSections(savedSections);
       setContactReady(!row || aboutPageSupportsContact(row));
-      const funding = savedSections.find((section) => section.section === 'funding');
-      setFundingImage({ image_path: funding?.image_path ?? null, image_url: funding?.image_url ?? null });
-      setFundingPreview(funding ? await aboutImageUrl(funding) : '');
+      const images = emptySectionImages();
+      await Promise.all(savedSections.map(async (section) => {
+        if (isImageSection(section.section)) {
+          images[section.section] = {
+            image_path: section.image_path,
+            image_url: section.image_url,
+            preview: await aboutImageUrl(section),
+          };
+        }
+      }));
+      setSectionImages(images);
 
       if (draft.hero_path || draft.hero_url) {
         const heroUrl =
@@ -564,12 +593,15 @@ export default function AboutEditor() {
           fields.story_image_url = page.story_image_url;
         }
       }
-      const image = key === 'funding'
-        ? (visible ? fundingImage : { image_path: currentSection?.image_path ?? null, image_url: currentSection?.image_url ?? null })
+      const image = isImageSection(key)
+        ? (visible
+          ? { image_path: sectionImages[key].image_path, image_url: sectionImages[key].image_url }
+          : { image_path: currentSection?.image_path ?? null, image_url: currentSection?.image_url ?? null })
         : { image_path: null, image_url: null };
       await saveAboutSection(key, visible, fields, visible && kind ? blocks[kind] : [], visible && kind ? deleted[kind] ?? [] : [], image);
       setSections((current) => [...current.filter((item) => item.section !== key), {
-        section: key, visible: visible ? 1 : 0, configured: visible ? 1 : currentSection?.configured ?? 0, ...image,
+        section: key, visible: visible ? 1 : 0, configured: visible ? 1 : currentSection?.configured ?? 0,
+        image_path: image.image_path, image_url: image.image_url,
       }]);
       if (visible && kind) setDeleted((current) => ({ ...current, [kind]: [] }));
       setNotice(visible ? 'Section enregistrée.' : 'Section retirée de la page. Vous pouvez la rétablir.');
@@ -656,14 +688,14 @@ export default function AboutEditor() {
                       }} />
                   </div>
                 )}
-                {section.key === 'funding' && (
-                  <AboutImageField id="funding_image" label="Photo du financement" folder="funding"
-                    imagePath={fundingImage.image_path}
-                    imageUrl={fundingImage.image_url ?? ''}
-                    preview={fundingPreview}
+                {isImageSection(section.key) && (
+                  <AboutImageField id={`${section.key}_image`} label={IMAGE_SECTIONS[section.key]} folder={section.key}
+                    imagePath={sectionImages[section.key].image_path}
+                    imageUrl={sectionImages[section.key].image_url ?? ''}
+                    preview={sectionImages[section.key].preview}
                     onChange={(next) => {
-                      setFundingPreview(next.preview);
-                      setFundingImage({ image_path: next.image_path, image_url: next.image_url });
+                      const key = section.key;
+                      if (isImageSection(key)) setSectionImages((current) => ({ ...current, [key]: next }));
                     }} />
                 )}
                 {section.groups.map((group, groupIndex) => (

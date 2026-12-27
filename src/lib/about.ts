@@ -3,6 +3,7 @@ import { requestApi } from '@/lib/apiClient';
 
 export type AboutBlockKind = 'stat' | 'timeline' | 'value' | 'team' | 'mission' | 'funding';
 export type AboutSectionKey = 'identity' | 'work' | 'values' | 'funding' | 'team';
+export type AboutImageSection = 'work' | 'values' | 'funding';
 export const DEFAULT_ABOUT_HERO =
   'https://readdy.ai/api/search-image?query=Haitian%20farmers%20walking%20between%20green%20crop%20rows%20in%20a%20rural%20valley%20at%20golden%20hour%2C%20documentary%20photojournalism%20with%20warm%20earthy%20tones%2C%20wide%20editorial%20composition%2C%20authentic%20candid%20moment&width=1600&height=900&seq=sla-about-editorial-hero&orientation=landscape';
 
@@ -389,7 +390,7 @@ export async function deleteAboutBlocks(ids: string[]): Promise<void> {
 
 export async function uploadAboutImage(
   file: File,
-  folder: 'header' | 'team' | 'donate' | 'funding',
+  folder: 'header' | 'team' | 'donate' | AboutImageSection,
 ): Promise<string> {
   return uploadImageToR2(file, `about/${folder}`);
 }

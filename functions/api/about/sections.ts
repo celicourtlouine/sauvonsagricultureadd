@@ -67,7 +67,9 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
     };
     const imagePath = readImage(body.image_path);
     const imageUrl = readImage(body.image_url);
-    if (section !== 'funding' && (imagePath || imageUrl)) throw new Error('Image de section invalide.');
+    if (section !== 'work' && section !== 'values' && section !== 'funding' && (imagePath || imageUrl)) {
+      throw new Error('Image de section invalide.');
+    }
 
     statements = [];
     if (fields.length) {
