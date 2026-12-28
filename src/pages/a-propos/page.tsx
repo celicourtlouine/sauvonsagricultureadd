@@ -184,7 +184,6 @@ export default function AboutPage() {
       heroCaption: t('aboutPage.heroCaption'),
       stats,
       story: {
-        kicker: text('identity', pick(page?.story_kicker_fr, page?.story_kicker_en), t('aboutPage.storyKicker')),
         heading:
           text('identity', pick(page?.story_title_fr, page?.story_title_en), t('aboutPage.storyTitle')),
         paragraphs,
@@ -310,21 +309,12 @@ export default function AboutPage() {
 
               {visible('identity') && <>
               <section id="ligne-editoriale" className="mt-12 scroll-mt-24 md:mt-16">
-                <div className="border-y border-foreground-950/10 py-8 md:py-11">
-                  {view.story.kicker && (
-                    <p className="text-center font-label text-[10px] font-extrabold uppercase tracking-[0.24em] text-accent-700">
-                      {view.story.kicker}
-                    </p>
-                  )}
-                  <h3 className="mx-auto mt-4 max-w-2xl text-center font-heading text-[26px] font-bold leading-[1.22] tracking-[-0.015em] text-foreground-950 md:text-[38px]">
+                {view.story.heading && (
+                  <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
                     {view.story.heading}
                   </h3>
-                  <span
-                    className="mx-auto mt-6 block h-px w-16 bg-accent-500"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="mt-8 space-y-5">
+                )}
+                <div className={view.story.heading ? 'mt-4 space-y-5' : 'space-y-5'}>
                   {view.story.paragraphs.map((paragraph, position) => (
                     <p
                       key={`story-${position}`}

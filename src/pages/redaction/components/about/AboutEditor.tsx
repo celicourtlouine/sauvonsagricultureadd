@@ -129,12 +129,6 @@ const SECTIONS: SectionDef[] = [
         key: 'editorial-fields',
         fields: [
           {
-            base: 'story_kicker',
-            label: 'Sur-titre de la section',
-            enLabel: 'Section kicker',
-            placeholder: 'Notre ligne éditoriale',
-          },
-          {
             base: 'story_title',
             label: 'Titre de la section',
             enLabel: 'Section heading',
@@ -393,7 +387,7 @@ const defaultBlocks = (kind: AboutBlockKind): AboutBlockDraft[] => {
 };
 
 const pageDefaults = {
-  identity: { kicker: 'aboutPage.kicker', title: 'aboutPage.title', lead: 'aboutPage.lead', story_kicker: 'aboutPage.storyKicker', story_title: 'aboutPage.storyTitle', story1: 'aboutPage.story1', story2: 'aboutPage.story2' },
+  identity: { kicker: 'aboutPage.kicker', title: 'aboutPage.title', lead: 'aboutPage.lead', story_title: 'aboutPage.storyTitle', story1: 'aboutPage.story1', story2: 'aboutPage.story2' },
   work: { mission_title: 'aboutPage.missionKicker', mission_intro: 'aboutPage.missionIntro', cta_title: 'aboutPage.vision', cta_text: 'aboutPage.visionIntro' },
   values: { values_kicker: 'aboutPage.values' },
   funding: { funding_title: 'aboutPage.funding', funding_intro: 'aboutPage.fundingIntro', funding_note: 'aboutPage.fundingNote' },
