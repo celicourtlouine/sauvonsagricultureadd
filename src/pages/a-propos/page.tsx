@@ -538,9 +538,6 @@ export default function AboutPage() {
                           {member.role}
                         </p>
                       )}
-                      {member.bio && (
-                        <p className="mt-2 text-[12px] leading-relaxed text-foreground-700">{member.bio}</p>
-                      )}
                     </li>
                   ))}
                 </ul>
