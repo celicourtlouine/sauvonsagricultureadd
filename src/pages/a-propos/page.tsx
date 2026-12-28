@@ -317,6 +317,7 @@ export default function AboutPage() {
               </>}
 
               {visible('identity') && <>
+              {(view.story.heading || view.story.paragraphs.length > 0 || view.quote.text) && (
               <section id="ligne-editoriale" className="mt-12 scroll-mt-24 md:mt-16">
                 {view.story.heading && (
                   <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
@@ -347,8 +348,9 @@ export default function AboutPage() {
                   </blockquote>
                 )}
               </section>
+              )}
 
-              {hasHeroImage && <figure className="mt-[1.5lh] text-[15px] leading-[1.9]">
+              {hasHeroImage && <figure className="mt-[0.5lh] text-[15px] leading-[1.9]">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-background-200">
                   <img
                     src={heroImage || DEFAULT_ABOUT_HERO}
@@ -363,7 +365,7 @@ export default function AboutPage() {
               </figure>}
 
               {storyImage && (
-                <figure className={hasHeroImage ? 'mt-9' : 'mt-[1.5lh] text-[15px] leading-[1.9]'}>
+                <figure className={hasHeroImage ? 'mt-9' : 'mt-[0.5lh] text-[15px] leading-[1.9]'}>
                   <div className="aspect-[16/9] w-full overflow-hidden bg-background-200">
                     <img
                       src={storyImage}
@@ -386,21 +388,22 @@ export default function AboutPage() {
                     {view.mission.intro}
                   </p>
                 )}
-                <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
+                {view.mission.pillars.length > 0 && <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
                   {view.mission.pillars.map((pillar) => (
                     <li key={pillar.id} className="pl-1">
                       <strong className="font-semibold text-foreground-950">{pillar.title}</strong>
                       {pillar.text ? <> — {pillar.text}</> : null}
                     </li>
                   ))}
-                </ul>
+                </ul>}
               </section>
 
+              {(view.vision.heading || view.vision.paragraphs.length > 0) && (
               <section id="notre-vision" className="mt-10 scroll-mt-24 md:mt-12">
                 <h3 className="font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-foreground-950 md:text-2xl">
                   {view.vision.heading}
                 </h3>
-                <div className="mt-4 space-y-5">
+                {view.vision.paragraphs.length > 0 && <div className="mt-4 space-y-5">
                   {view.vision.paragraphs.map((paragraph, position) => (
                     <p
                       key={`vision-${position}`}
@@ -409,10 +412,11 @@ export default function AboutPage() {
                       {paragraph}
                     </p>
                   ))}
-                </div>
+                </div>}
               </section>
+              )}
               {sectionImages.work && (
-                <img src={sectionImages.work} alt={view.mission.heading} className="mt-5 w-full object-cover" />
+                <img src={sectionImages.work} alt={view.mission.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
               )}
               </>}
 
@@ -426,16 +430,16 @@ export default function AboutPage() {
                     {view.values.intro}
                   </p>
                 )}
-                <div className="mt-4 space-y-5">
+                {view.values.items.length > 0 && <div className="mt-4 space-y-5">
                   {view.values.items.map((value) => (
                     <p key={value.id} className="text-[15px] leading-[1.9] text-foreground-800">
                       <strong className="font-semibold text-foreground-950">{value.title}.</strong>{' '}
                       {value.text}
                     </p>
                   ))}
-                </div>
+                </div>}
                 {sectionImages.values && (
-                  <img src={sectionImages.values} alt={view.values.heading} className="mt-5 w-full object-cover" />
+                  <img src={sectionImages.values} alt={view.values.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
                 )}
               </section>
               )}
@@ -450,7 +454,7 @@ export default function AboutPage() {
                     {view.funding.intro}
                   </p>
                 )}
-                <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
+                {view.funding.sources.length > 0 && <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
                   {view.funding.sources.map((source) => (
                     <li key={source.id} className="pl-1">
                       <strong className="font-semibold text-foreground-950">
@@ -460,14 +464,14 @@ export default function AboutPage() {
                       {source.text ? <> — {source.text}</> : null}
                     </li>
                   ))}
-                </ul>
+                </ul>}
                 {view.funding.note && (
                   <p className="mt-5 text-[15px] leading-[1.9] text-foreground-800">
                     {view.funding.note}
                   </p>
                 )}
                 {sectionImages.funding && (
-                  <img src={sectionImages.funding} alt={view.funding.heading} className="mt-5 w-full object-cover" />
+                  <img src={sectionImages.funding} alt={view.funding.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
                 )}
 
                 <div className="mt-6">
