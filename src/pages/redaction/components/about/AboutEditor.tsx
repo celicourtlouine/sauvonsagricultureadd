@@ -135,13 +135,6 @@ const SECTIONS: SectionDef[] = [
             placeholder: 'Ce que nous racontons, et comment',
           },
           {
-            base: 'story1',
-            label: 'Paragraphe 1',
-            enLabel: 'Paragraph 1',
-            multiline: true,
-            rows: 6,
-          },
-          {
             base: 'quote',
             label: 'Citation mise en avant (facultatif)',
             enLabel: 'Highlighted quote',
@@ -571,6 +564,8 @@ export default function AboutEditor() {
         if (key === 'identity') {
           // Conserver le texte public par défaut lors de la première sauvegarde.
           if (preserveDefaultStory) {
+            fields.story1_fr = page.story1_fr;
+            fields.story1_en = page.story1_en;
             fields.story2_fr = page.story2_fr;
             fields.story2_en = page.story2_en;
           }
