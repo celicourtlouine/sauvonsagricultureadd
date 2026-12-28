@@ -117,3 +117,56 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
     return Response.json({ error: 'Impossible d’enregistrer la section.' }, { status: 500 });
   }
 };
+
+export const onRequestDelete: PagesFunction<Env> = async (context) => {
+  if (!isSameOriginRequest(context.request)) {
+    return Response.json({ error: 'Origine de requête invalide.' }, { status: 403 });
+  }
+  const authorization = await requireApprovedEditor(context);
+  if (authorization instanceof Response) return authorization;
+
+  let section: string;
+  let image: string;
+  try {
+    const body: unknown = await context.request.json();
+    if (!isRecord(body) || typeof body.section !== 'string' || typeof body.image !== 'string') {
+      throw new Error('Image de section invalide.');
+    }
+    section = body.section;
+    image = body.image;
+    if (!((section === 'identity' && (image === 'hero' || image === 'story')) ||
+      ((section === 'work' || section === 'values' || section === 'funding') && image === 'section'))) {
+      throw new Error('Image de section invalide.');
+    }
+  } catch (error) {
+    return Response.json({ error: error instanceof Error ? error.message : 'Image de section invalide.' }, { status: 400 });
+  }
+
+  try {
+    if (section === 'identity') {
+      const pathColumn = image === 'hero' ? 'hero_path' : 'story_image_path';
+      const urlColumn = image === 'hero' ? 'hero_url' : 'story_image_url';
+      // Une URL vide distingue une image d'en-tête retirée de l'image par défaut non configurée.
+      const urlValue = image === 'hero' ? '' : null;
+      await context.env.DB.batch([
+        context.env.DB.prepare(
+          `INSERT INTO about_page (id, ${pathColumn}, ${urlColumn}, updated_at)
+           VALUES (1, NULL, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET ${pathColumn} = NULL, ${urlColumn} = excluded.${urlColumn}, updated_at = excluded.updated_at`,
+        ).bind(urlValue, new Date().toISOString()),
+      ]);
+    } else {
+      await context.env.DB.batch([
+        context.env.DB.prepare(
+          `INSERT INTO about_sections (section, visible, configured, image_path, image_url)
+           VALUES (?, 1, 0, NULL, NULL)
+           ON CONFLICT(section) DO UPDATE SET image_path = NULL, image_url = NULL`,
+        ).bind(section),
+      ]);
+    }
+    return Response.json({ success: true });
+  } catch (error) {
+    console.error('Échec de suppression de la photo À propos dans D1', error);
+    return Response.json({ error: 'Impossible de retirer la photo.' }, { status: 500 });
+  }
+};

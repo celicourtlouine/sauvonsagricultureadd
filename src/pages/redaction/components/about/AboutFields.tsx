@@ -82,6 +82,8 @@ interface ImageProps {
   imageUrl: string;
   preview: string;
   onChange: (next: { image_path: string | null; image_url: string; preview: string }) => void;
+  onRemove?: () => Promise<void>;
+  disabled?: boolean;
   hint?: string;
   square?: boolean;
 }
@@ -94,6 +96,8 @@ export function AboutImageField({
   imageUrl,
   preview,
   onChange,
+  onRemove,
+  disabled = false,
   hint,
   square = false,
 }: ImageProps) {
@@ -139,6 +143,19 @@ export function AboutImageField({
     if (file) void handleFile(file);
   };
 
+  const remove = async () => {
+    setError('');
+    setUploading(true);
+    try {
+      if (onRemove) await onRemove();
+      onChange({ image_path: null, image_url: '', preview: '' });
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Impossible de retirer la photo.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <div className="min-w-0">
       <span className={aboutLabelClass}>{label}</span>
@@ -164,7 +181,7 @@ export function AboutImageField({
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
-            disabled={uploading}
+            disabled={uploading || disabled}
             className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 px-3 text-center text-foreground-400 transition-colors hover:text-primary-700"
           >
             <span className="flex h-8 w-8 items-center justify-center text-2xl">
@@ -180,7 +197,7 @@ export function AboutImageField({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          disabled={uploading}
+          disabled={uploading || disabled}
           className="inline-flex items-center gap-1.5 whitespace-nowrap border border-foreground-950/20 px-3 py-2 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] text-foreground-700 transition-colors hover:border-primary-600 hover:text-primary-700 disabled:opacity-60"
         >
           <span className="flex h-4 w-4 items-center justify-center">
@@ -191,8 +208,9 @@ export function AboutImageField({
         {(imagePath || imageUrl || preview) && (
           <button
             type="button"
-            onClick={() => onChange({ image_path: null, image_url: '', preview: '' })}
-            className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-1 font-label text-[10px] font-extrabold uppercase tracking-[0.12em] text-accent-700 hover:text-accent-900"
+            onClick={() => void remove()}
+            disabled={uploading || disabled}
+            className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-1 font-label text-[10px] font-extrabold uppercase tracking-[0.12em] text-accent-700 hover:text-accent-900 disabled:opacity-60"
           >
             <i className="ri-delete-bin-line" /> Retirer
           </button>
@@ -211,6 +229,7 @@ export function AboutImageField({
         <input
           type="text"
           value={imageUrl}
+          disabled={uploading || disabled}
           onChange={(event) =>
             onChange({ image_path: null, image_url: event.target.value, preview: event.target.value })
           }

@@ -8,6 +8,7 @@ import {
   fetchAboutContent,
   groupBlocks,
   newBlock,
+  removeAboutSectionImage,
   saveAboutSection,
   toBlockDraft,
   type AboutBlockDraft,
@@ -15,6 +16,7 @@ import {
   type AboutImageSection,
   type AboutPageDraft,
   type AboutSection,
+  type AboutSectionImage,
   type AboutSectionKey,
 } from '@/lib/about';
 import {
@@ -420,7 +422,8 @@ export default function AboutEditor() {
       const draft = grouped.page ?? emptyAboutPage();
       const hasStory = Boolean(draft.story1_fr?.trim() || draft.story2_fr?.trim() || draft.story3_fr?.trim());
       setPreserveDefaultStory(!hasStory && !savedSections.some((item) => item.section === 'identity' && item.configured === 1));
-      if (!draft.hero_path && !draft.hero_url && !savedSections.some((item) => item.section === 'identity' && item.configured === 1)) {
+      if (!draft.hero_path && !draft.hero_url && row?.hero_url !== '' &&
+        !savedSections.some((item) => item.section === 'identity' && item.configured === 1)) {
         draft.hero_url = DEFAULT_ABOUT_HERO;
       }
       for (const [section, defaults] of Object.entries(pageDefaults)) {
@@ -542,6 +545,23 @@ export default function AboutEditor() {
     });
   };
 
+  const removeImage = async (target: AboutSectionImage) => {
+    setError('');
+    setNotice('');
+    setSaving(true);
+    try {
+      await removeAboutSectionImage(target);
+      if (isImageSection(target.section)) {
+        setSections((current) => current.map((item) => item.section === target.section
+          ? { ...item, image_path: null, image_url: null }
+          : item));
+      }
+      setNotice('Photo retirée.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const save = async (section: SectionDef, visible = true) => {
     setError('');
     setNotice('');
@@ -659,12 +679,14 @@ export default function AboutEditor() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <AboutImageField id="hero_image" label="Photo d’en-tête" folder="header"
                       imagePath={page.hero_path} imageUrl={page.hero_url ?? ''} preview={heroPreview}
+                      disabled={saving} onRemove={() => removeImage({ section: 'identity', image: 'hero' })}
                       onChange={(next) => {
                         setPage((current) => ({ ...current, hero_path: next.image_path, hero_url: next.image_url }));
                         setHeroPreview(next.preview);
                       }} />
                     <AboutImageField id="story_image" label="Photo de la ligne éditoriale" folder="header"
                       imagePath={page.story_image_path} imageUrl={page.story_image_url ?? ''} preview={storyPreview}
+                      disabled={saving} onRemove={() => removeImage({ section: 'identity', image: 'story' })}
                       onChange={(next) => {
                         setPage((current) => ({ ...current, story_image_path: next.image_path, story_image_url: next.image_url }));
                         setStoryPreview(next.preview);
@@ -676,6 +698,11 @@ export default function AboutEditor() {
                     imagePath={sectionImages[section.key].image_path}
                     imageUrl={sectionImages[section.key].image_url ?? ''}
                     preview={sectionImages[section.key].preview}
+                    disabled={saving}
+                    onRemove={() => {
+                      if (!isImageSection(section.key)) throw new Error('Section invalide.');
+                      return removeImage({ section: section.key, image: 'section' });
+                    }}
                     onChange={(next) => {
                       const key = section.key;
                       if (isImageSection(key)) setSectionImages((current) => ({ ...current, [key]: next }));

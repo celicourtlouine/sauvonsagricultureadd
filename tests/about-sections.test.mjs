@@ -11,7 +11,7 @@ const vite = await createServer({
   appType: 'custom',
 });
 after(() => vite.close());
-const { onRequestPut } = await vite.ssrLoadModule('/functions/api/about/sections.ts');
+const { onRequestPut, onRequestDelete } = await vite.ssrLoadModule('/functions/api/about/sections.ts');
 const { onRequestGet } = await vite.ssrLoadModule('/functions/api/about.ts');
 const upload = await vite.ssrLoadModule('/functions/api/upload.ts');
 const schema = readFileSync('schema_d1.sql', 'utf8');
@@ -55,9 +55,9 @@ function setup() {
   return { sqlite, db };
 }
 
-function request(body) {
+function request(body, method = 'PUT') {
   return new Request('https://example.test/api/about/sections', {
-    method: 'PUT',
+    method,
     headers: {
       Origin: 'https://example.test',
       Cookie: `sla_session=${'a'.repeat(64)}`,
@@ -98,6 +98,46 @@ test('section saves and removals preserve other sections and member images', asy
     assert.equal(sqlite.prepare("SELECT visible FROM about_sections WHERE section = 'funding'").get().visible, 1);
     assert.equal((await save(payload('values', { visible: false }))).status, 200);
     assert.equal(sqlite.prepare("SELECT configured FROM about_sections WHERE section = 'values'").get().configured, 0);
+  } finally {
+    sqlite.close();
+  }
+});
+
+test('removes only the selected section image without changing visibility or content', async () => {
+  const { sqlite, db } = setup();
+  try {
+    sqlite.exec("UPDATE about_page SET hero_path = 'r2:hero', hero_url = NULL, story_image_path = 'r2:story', story_image_url = NULL, story1_fr = 'Texte conservé'");
+    sqlite.exec("INSERT INTO about_sections VALUES ('work', 0, 1, 'r2:work', NULL), ('values', 1, 1, 'r2:values', NULL)");
+    const remove = (body) => onRequestDelete({ request: request(body, 'DELETE'), env: { DB: db } });
+
+    assert.equal((await remove({ section: 'identity', image: 'hero' })).status, 200);
+    const identity = sqlite.prepare('SELECT hero_path, hero_url, story_image_path, story1_fr FROM about_page').get();
+    assert.deepEqual({ ...identity }, { hero_path: null, hero_url: '', story_image_path: 'r2:story', story1_fr: 'Texte conservé' });
+    assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM about_sections WHERE section = 'identity'").get().count, 0);
+
+    assert.equal((await remove({ section: 'identity', image: 'story' })).status, 200);
+    assert.equal(sqlite.prepare('SELECT story_image_path FROM about_page').get().story_image_path, null);
+    assert.equal((await remove({ section: 'work', image: 'section' })).status, 200);
+    const work = sqlite.prepare("SELECT visible, configured, image_path, image_url FROM about_sections WHERE section = 'work'").get();
+    assert.deepEqual({ ...work }, { visible: 0, configured: 1, image_path: null, image_url: null });
+    assert.equal(sqlite.prepare("SELECT image_path FROM about_sections WHERE section = 'values'").get().image_path, 'r2:values');
+    assert.equal((await remove({ section: 'team', image: 'section' })).status, 400);
+    assert.equal((await remove({ section: 'identity', image: 'section' })).status, 400);
+  } finally {
+    sqlite.close();
+  }
+});
+
+test('removing an unconfigured image does not configure the section', async () => {
+  const { sqlite, db } = setup();
+  try {
+    sqlite.exec('DELETE FROM about_page');
+    const remove = (body) => onRequestDelete({ request: request(body, 'DELETE'), env: { DB: db } });
+    assert.equal((await remove({ section: 'identity', image: 'hero' })).status, 200);
+    assert.equal(sqlite.prepare('SELECT hero_url FROM about_page').get().hero_url, '');
+    assert.equal((await remove({ section: 'funding', image: 'section' })).status, 200);
+    const funding = sqlite.prepare("SELECT visible, configured, image_path FROM about_sections WHERE section = 'funding'").get();
+    assert.deepEqual({ ...funding }, { visible: 1, configured: 0, image_path: null });
   } finally {
     sqlite.close();
   }

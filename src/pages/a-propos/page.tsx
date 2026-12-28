@@ -232,7 +232,10 @@ export default function AboutPage() {
   }, [content, lang, t, sections]);
 
   const visible = (key: AboutSectionKey) => sections.find((section) => section.section === key)?.visible !== 0;
-  const hasHeroImage = Boolean(heroImage || !sections.some((section) => section.section === 'identity' && section.configured === 1));
+  const hasHeroImage = Boolean(heroImage || (
+    content?.page?.hero_url !== '' &&
+    !sections.some((section) => section.section === 'identity' && section.configured === 1)
+  ));
   const identityHeading = view.kicker.trim() || t('aboutPage.kicker');
   const showIdentityTitle = Boolean(view.title.trim()) &&
     view.title.trim().toLocaleLowerCase(lang) !== identityHeading.trim().toLocaleLowerCase(lang);
