@@ -290,20 +290,6 @@ export default function AboutPage() {
                 )}
               </header>
 
-              {(heroImage || !sections.some((section) => section.section === 'identity' && section.configured === 1)) && <figure className="mt-7">
-                <div className="aspect-[16/9] w-full overflow-hidden bg-background-200">
-                  <img
-                    src={heroImage || DEFAULT_ABOUT_HERO}
-                    alt={view.heroCaption}
-                    title={view.heroCaption}
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
-                <figcaption className="mt-2 font-label text-[10px] uppercase tracking-[0.14em] text-foreground-500">
-                  {view.heroCaption}
-                </figcaption>
-              </figure>}
-
               {view.stats.length > 0 && (
                 <section className="mt-8 bg-foreground-950 px-5 py-6 text-background-50 md:px-7 md:py-7">
                   <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
@@ -363,6 +349,20 @@ export default function AboutPage() {
                 )}
               </section>
 
+              {(heroImage || !sections.some((section) => section.section === 'identity' && section.configured === 1)) && <figure className="mt-7">
+                <div className="aspect-[16/9] w-full overflow-hidden bg-background-200">
+                  <img
+                    src={heroImage || DEFAULT_ABOUT_HERO}
+                    alt={view.heroCaption}
+                    title={view.heroCaption}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <figcaption className="mt-2 font-label text-[10px] uppercase tracking-[0.14em] text-foreground-500">
+                  {view.heroCaption}
+                </figcaption>
+              </figure>}
+
               {storyImage && (
                 <figure className="mt-9">
                   <div className="aspect-[16/9] w-full overflow-hidden bg-background-200">
@@ -386,9 +386,6 @@ export default function AboutPage() {
                   <p className="mt-4 text-[15px] leading-[1.9] text-foreground-800">
                     {view.mission.intro}
                   </p>
-                )}
-                {sectionImages.work && (
-                  <img src={sectionImages.work} alt={view.mission.heading} className="mt-5 w-full object-cover" />
                 )}
                 <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
                   {view.mission.pillars.map((pillar) => (
@@ -415,6 +412,9 @@ export default function AboutPage() {
                   ))}
                 </div>
               </section>
+              {sectionImages.work && (
+                <img src={sectionImages.work} alt={view.mission.heading} className="mt-5 w-full object-cover" />
+              )}
               </>}
 
               {visible('values') && (
@@ -427,9 +427,6 @@ export default function AboutPage() {
                     {view.values.intro}
                   </p>
                 )}
-                {sectionImages.values && (
-                  <img src={sectionImages.values} alt={view.values.heading} className="mt-5 w-full object-cover" />
-                )}
                 <div className="mt-4 space-y-5">
                   {view.values.items.map((value) => (
                     <p key={value.id} className="text-[15px] leading-[1.9] text-foreground-800">
@@ -438,6 +435,9 @@ export default function AboutPage() {
                     </p>
                   ))}
                 </div>
+                {sectionImages.values && (
+                  <img src={sectionImages.values} alt={view.values.heading} className="mt-5 w-full object-cover" />
+                )}
               </section>
               )}
 
@@ -450,9 +450,6 @@ export default function AboutPage() {
                   <p className="mt-4 text-[15px] leading-[1.9] text-foreground-800">
                     {view.funding.intro}
                   </p>
-                )}
-                {sectionImages.funding && (
-                  <img src={sectionImages.funding} alt={view.funding.heading} className="mt-5 w-full object-cover" />
                 )}
                 <ul className="mt-5 list-disc space-y-3 pl-5 text-[15px] leading-[1.8] text-foreground-800">
                   {view.funding.sources.map((source) => (
@@ -469,6 +466,9 @@ export default function AboutPage() {
                   <p className="mt-5 text-[15px] leading-[1.9] text-foreground-800">
                     {view.funding.note}
                   </p>
+                )}
+                {sectionImages.funding && (
+                  <img src={sectionImages.funding} alt={view.funding.heading} className="mt-5 w-full object-cover" />
                 )}
 
                 <div className="mt-6">

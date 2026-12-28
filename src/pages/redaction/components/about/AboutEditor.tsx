@@ -148,20 +148,6 @@ const SECTIONS: SectionDef[] = [
             rows: 6,
           },
           {
-            base: 'story2',
-            label: 'Paragraphe 2',
-            enLabel: 'Paragraph 2',
-            multiline: true,
-            rows: 6,
-          },
-          {
-            base: 'story3',
-            label: 'Paragraphe 3 (facultatif)',
-            enLabel: 'Paragraph 3 (optional)',
-            multiline: true,
-            rows: 6,
-          },
-          {
             base: 'quote',
             label: 'Citation mise en avant (facultatif)',
             enLabel: 'Highlighted quote',
@@ -437,6 +423,7 @@ export default function AboutEditor() {
   const [showEn, setShowEn] = useState(false);
   const [contactReady, setContactReady] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [preserveDefaultStory, setPreserveDefaultStory] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -445,6 +432,7 @@ export default function AboutEditor() {
       const grouped = groupBlocks(row, rows);
       const draft = grouped.page ?? emptyAboutPage();
       const hasStory = Boolean(draft.story1_fr?.trim() || draft.story2_fr?.trim() || draft.story3_fr?.trim());
+      setPreserveDefaultStory(!hasStory && !savedSections.some((item) => item.section === 'identity' && item.configured === 1));
       if (!draft.hero_path && !draft.hero_url && !savedSections.some((item) => item.section === 'identity' && item.configured === 1)) {
         draft.hero_url = DEFAULT_ABOUT_HERO;
       }
@@ -587,6 +575,11 @@ export default function AboutEditor() {
           }
         }
         if (key === 'identity') {
+          // Conserver le texte public par défaut lors de la première sauvegarde.
+          if (preserveDefaultStory) {
+            fields.story2_fr = page.story2_fr;
+            fields.story2_en = page.story2_en;
+          }
           fields.hero_path = page.hero_path;
           fields.hero_url = page.hero_url;
           fields.story_image_path = page.story_image_path;
@@ -599,6 +592,7 @@ export default function AboutEditor() {
           : { image_path: currentSection?.image_path ?? null, image_url: currentSection?.image_url ?? null })
         : { image_path: null, image_url: null };
       await saveAboutSection(key, visible, fields, visible && kind ? blocks[kind] : [], visible && kind ? deleted[kind] ?? [] : [], image);
+      if (key === 'identity' && visible) setPreserveDefaultStory(false);
       setSections((current) => [...current.filter((item) => item.section !== key), {
         section: key, visible: visible ? 1 : 0, configured: visible ? 1 : currentSection?.configured ?? 0,
         image_path: image.image_path, image_url: image.image_url,
