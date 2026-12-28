@@ -61,11 +61,11 @@ const SECTIONS: SectionDef[] = [
       {
         key: 'identity-fields',
         fields: [
-          { base: 'kicker', label: 'Sur-titre', enLabel: 'Kicker', placeholder: 'Qui sommes-nous' },
+          { base: 'kicker', label: 'Titre de la section', enLabel: 'Section heading', placeholder: 'Qui sommes-nous ?' },
           {
             base: 'title',
-            label: 'Titre principal',
-            enLabel: 'Main heading',
+            label: 'Titre complémentaire',
+            enLabel: 'Additional heading',
             placeholder: 'Sauver l’agriculture, raconter celles et ceux qui la font',
           },
           {

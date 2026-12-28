@@ -232,6 +232,10 @@ export default function AboutPage() {
   }, [content, lang, t, sections]);
 
   const visible = (key: AboutSectionKey) => sections.find((section) => section.section === key)?.visible !== 0;
+  const hasHeroImage = Boolean(heroImage || !sections.some((section) => section.section === 'identity' && section.configured === 1));
+  const identityHeading = view.kicker.trim() || t('aboutPage.kicker');
+  const showIdentityTitle = Boolean(view.title.trim()) &&
+    view.title.trim().toLocaleLowerCase(lang) !== identityHeading.trim().toLocaleLowerCase(lang);
 
   const contactItems = [
     {
@@ -271,19 +275,24 @@ export default function AboutPage() {
 
       <main>
         <div className="pt-6 md:pt-8">
-          <PageTitleBand label={view.kicker || t('aboutPage.kicker')} />
+          <PageTitleBand label={t('nav.about')} />
         </div>
 
         <div className="site-gutter w-full px-4 pb-16 pt-8 md:px-8 md:pb-20 md:pt-10">
           <div className="mx-auto w-full max-w-4xl">
             <article className="min-w-0">
               {visible('identity') && <>
-              <header className="max-w-3xl">
-                <h2 className="font-heading text-2xl font-bold leading-[1.2] tracking-[-0.01em] text-foreground-950 md:text-[2rem]">
-                  {view.title}
+              <header>
+                <h2 className="text-left font-heading text-2xl font-bold leading-[1.2] tracking-[-0.01em] text-foreground-950 md:text-[2rem]">
+                  {identityHeading}
                 </h2>
+                {showIdentityTitle && (
+                  <h3 className="mt-4 text-left font-heading text-xl font-bold leading-snug text-foreground-950 md:text-2xl">
+                    {view.title}
+                  </h3>
+                )}
                 {view.lead && (
-                  <p className="mt-4 text-[15px] leading-[1.8] text-foreground-700 md:text-base">
+                  <p className="mt-4 text-justify text-[15px] leading-[1.8] text-foreground-700 md:text-base">
                     {view.lead}
                   </p>
                 )}
@@ -318,7 +327,7 @@ export default function AboutPage() {
                   {view.story.paragraphs.map((paragraph, position) => (
                     <p
                       key={`story-${position}`}
-                      className="text-[15px] leading-[1.9] text-foreground-800"
+                      className="text-justify text-[15px] leading-[1.9] text-foreground-800"
                     >
                       {paragraph}
                     </p>
@@ -339,7 +348,7 @@ export default function AboutPage() {
                 )}
               </section>
 
-              {(heroImage || !sections.some((section) => section.section === 'identity' && section.configured === 1)) && <figure className="mt-7">
+              {hasHeroImage && <figure className="mt-[1.5lh] text-[15px] leading-[1.9]">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-background-200">
                   <img
                     src={heroImage || DEFAULT_ABOUT_HERO}
@@ -348,13 +357,13 @@ export default function AboutPage() {
                     className="h-full w-full object-cover object-top"
                   />
                 </div>
-                <figcaption className="mt-2 font-label text-[10px] uppercase tracking-[0.14em] text-foreground-500">
+                <figcaption className="mt-2 font-label text-[10px] uppercase leading-normal tracking-[0.14em] text-foreground-500">
                   {view.heroCaption}
                 </figcaption>
               </figure>}
 
               {storyImage && (
-                <figure className="mt-9">
+                <figure className={hasHeroImage ? 'mt-9' : 'mt-[1.5lh] text-[15px] leading-[1.9]'}>
                   <div className="aspect-[16/9] w-full overflow-hidden bg-background-200">
                     <img
                       src={storyImage}
