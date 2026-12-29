@@ -1,16 +1,13 @@
-import { Link } from 'react-router-dom';
 import { useLocale } from '@/hooks/useLocale';
-import { EDITOR_PATH } from '@/lib/editorRoute';
 import { socialLinks } from '@/mocks/socialLinks';
 
-interface FooterLink {
+interface FooterItem {
   label: string;
-  to: string;
 }
 
 interface FooterColumn {
   title: string;
-  links: FooterLink[];
+  links: FooterItem[];
 }
 
 export default function Footer() {
@@ -19,30 +16,30 @@ export default function Footer() {
   const legalColumn: FooterColumn = {
     title: t('footer.legal'),
     links: [
-      { label: t('footer.terms'), to: '/contact' },
-      { label: t('footer.privacy'), to: '/contact' },
-      { label: t('footer.deleteAccount'), to: '/contact' },
+      { label: t('footer.terms') },
+      { label: t('footer.privacy') },
+      { label: t('footer.deleteAccount') },
     ],
   };
 
   const newsColumn: FooterColumn = {
     title: t('footer.shareNews'),
     links: [
-      { label: t('footer.shareStory'), to: '/contact' },
-      { label: t('footer.submitArticle'), to: EDITOR_PATH },
-      { label: t('footer.editorialStandards'), to: '/contact' },
-      { label: t('header.newsletter'), to: '/compte' },
+      { label: t('footer.shareStory') },
+      { label: t('footer.submitArticle') },
+      { label: t('footer.editorialStandards') },
+      { label: t('header.newsletter') },
     ],
   };
 
   const servicesColumn: FooterColumn = {
     title: t('footer.services'),
     links: [
-      { label: t('nav.about'), to: '/a-propos' },
-      { label: t('nav.products'), to: '/nos-produits' },
-      { label: t('nav.partners'), to: '/partenaires' },
-      { label: t('footer.careers'), to: '/contact' },
-      { label: t('footer.advertising'), to: '/contact' },
+      { label: t('nav.about') },
+      { label: t('nav.products') },
+      { label: t('nav.partners') },
+      { label: t('footer.careers') },
+      { label: t('footer.advertising') },
     ],
   };
 
@@ -56,18 +53,13 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-y-8 divide-y divide-foreground-800/80 dark:divide-background-300 sm:grid-cols-3 sm:gap-y-0 sm:divide-x sm:divide-y-0">
           {columns.map((c) => (
             <div key={c.title} className="px-4 py-5 first:pt-0 last:pb-0 sm:px-5 sm:py-0 md:px-8">
-              <h4 className="text-center font-label text-base font-bold text-accent-500 sm:text-lg">
+              <h4 className="text-left font-label text-base font-bold text-accent-500 sm:text-lg">
                 {c.title}
               </h4>
-              <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm sm:text-base">
+              <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm text-background-50 sm:text-base dark:text-foreground-950">
                 {c.links.map((l) => (
-                  <li key={l.label}>
-                    <Link
-                      to={l.to}
-                      className="text-primary-300 transition-colors hover:text-accent-400 dark:text-primary-700 dark:hover:text-accent-600"
-                    >
-                      {l.label}
-                    </Link>
+                  <li key={l.label} className="cursor-default">
+                    {l.label}
                   </li>
                 ))}
               </ul>
