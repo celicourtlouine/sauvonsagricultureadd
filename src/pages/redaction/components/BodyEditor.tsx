@@ -10,6 +10,7 @@ interface Props {
   photoCount?: number;
   placeholder?: string;
   lang?: 'fr' | 'en';
+  allowPhotos?: boolean;
 }
 
 const toolButton =
@@ -24,6 +25,7 @@ export default function BodyEditor({
   photoCount = 0,
   placeholder,
   lang = 'fr',
+  allowPhotos = true,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [preview, setPreview] = useState(false);
@@ -121,7 +123,7 @@ export default function BodyEditor({
         >
           <i className="ri-link" /> Lien
         </button>
-        <div className="relative">
+        {allowPhotos && <div className="relative">
           <button
             type="button"
             onClick={() => setPhotoPicker((current) => !current)}
@@ -157,13 +159,13 @@ export default function BodyEditor({
               )}
             </div>
           )}
-        </div>
+        </div>}
       </div>
 
       {preview ? (
         <div className="box-border min-h-[240px] w-full border border-foreground-950/20 bg-background-50 px-4 py-4 text-sm">
           {value.trim() ? (
-            <ArticleBody blocks={value.split(/\n\s*\n/)} lang={lang} />
+            <ArticleBody blocks={value.split(/\n\s*\n/)} lang={lang} dropCap={allowPhotos} />
           ) : (
             <p className="text-xs text-foreground-500">Rien à prévisualiser pour le moment.</p>
           )}

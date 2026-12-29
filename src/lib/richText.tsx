@@ -103,10 +103,11 @@ interface ArticleBodyProps {
   gallery?: GalleryPhoto[];
   title?: string;
   className?: string;
+  dropCap?: boolean;
 }
 
 /** Renders an article body with bold, italic, quotes, sub-headings and inline photos. */
-export function ArticleBody({ blocks, lang, gallery = [], title = '', className }: ArticleBodyProps) {
+export function ArticleBody({ blocks, lang, gallery = [], title = '', className, dropCap = true }: ArticleBodyProps) {
   let paragraphSeen = false;
 
   return (
@@ -203,7 +204,7 @@ export function ArticleBody({ blocks, lang, gallery = [], title = '', className 
           <p
             key={key}
             className={
-              isFirst
+              isFirst && dropCap
                 ? 'first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-heading first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.85]'
                 : undefined
             }

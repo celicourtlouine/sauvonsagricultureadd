@@ -7,6 +7,7 @@ import OpinionsPage from "../pages/opinions/page";
 import VideosPage from "../pages/videos/page";
 import ReportagesPage from "../pages/reportages/page";
 import AboutPage from "../pages/a-propos/page";
+import EditorialStandardsPage from "../pages/normes-journalistiques/page";
 import TeamPage from "../pages/equipe/page";
 import AccountPage from "../pages/compte/page";
 import ProductsPage from "../pages/nos-produits/page";
@@ -77,6 +78,10 @@ const routes: RouteObject[] = [
   {
     path: "/a-propos",
     element: <AboutPage />,
+  },
+  {
+    path: "/normes-journalistiques",
+    element: <EditorialStandardsPage />,
   },
   {
     path: "/equipe",

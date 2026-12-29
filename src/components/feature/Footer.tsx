@@ -1,8 +1,10 @@
 import { useLocale } from '@/hooks/useLocale';
+import { Link } from 'react-router-dom';
 import { socialLinks } from '@/mocks/socialLinks';
 
 interface FooterItem {
   label: string;
+  to?: string;
 }
 
 interface FooterColumn {
@@ -27,7 +29,7 @@ export default function Footer() {
     links: [
       { label: t('footer.shareStory') },
       { label: t('footer.submitArticle') },
-      { label: t('footer.editorialStandards') },
+      { label: t('footer.editorialStandards'), to: '/normes-journalistiques' },
     ],
   };
 
@@ -58,7 +60,7 @@ export default function Footer() {
               <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm text-background-50 sm:text-base dark:text-foreground-950">
                 {c.links.map((l) => (
                   <li key={l.label} className="cursor-default">
-                    {l.label}
+                    {l.to ? <Link to={l.to} className="cursor-pointer hover:underline focus-visible:underline">{l.label}</Link> : l.label}
                   </li>
                 ))}
               </ul>

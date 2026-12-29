@@ -12,12 +12,13 @@ import VideoForm from './components/VideoForm';
 import AboutEditor from './components/about/AboutEditor';
 import DonateEditor from './components/donate/DonateEditor';
 import SiteIdentityEditor from './components/SiteIdentityEditor';
+import StandardsEditor from './components/StandardsEditor';
 import { useEditorSession } from '@/hooks/useEditorSession';
 import { deleteArticle, fetchEditorArticles, type DbArticle } from '@/lib/articles';
 import { deleteVideo, fetchEditorVideos, type DbVideo } from '@/lib/videos';
 
 type View = { mode: 'list' } | { mode: 'editor'; id?: string };
-type PublishMode = 'articles' | 'reportages' | 'videos' | 'about' | 'donate' | 'site';
+type PublishMode = 'articles' | 'reportages' | 'videos' | 'about' | 'donate' | 'site' | 'standards';
 
 export default function RedactionPage() {
   const { session, profile, loading, isChief, isApproved, isPending, signIn, signOut } = useEditorSession();
@@ -37,6 +38,8 @@ export default function RedactionPage() {
           ? 'about'
           : requestedSection === 'donate'
             ? 'donate'
+            : requestedSection === 'standards'
+              ? 'standards'
             : requestedSection === 'site'
               ? 'site'
               : 'articles',
@@ -102,6 +105,8 @@ export default function RedactionPage() {
                 <h1 className="mt-2 font-heading text-3xl font-extrabold uppercase leading-none tracking-tight md:text-4xl">
                   {publishMode === 'about'
                     ? 'Page À propos'
+                    : publishMode === 'standards'
+                      ? 'Normes journalistiques'
                     : publishMode === 'site'
                       ? 'Accroche du site'
                     : publishMode === 'donate'
@@ -231,6 +236,7 @@ export default function RedactionPage() {
                     { key: 'articles', label: 'Articles', icon: 'ri-file-text-line' },
                     { key: 'videos', label: 'Vidéos', icon: 'ri-youtube-line' },
                     { key: 'about', label: 'Page À propos', icon: 'ri-information-line' },
+                    { key: 'standards', label: 'Normes journalistiques', icon: 'ri-file-list-line' },
                     { key: 'site', label: 'Accroche du site', icon: 'ri-quote-text' },
                   ] as { key: PublishMode; label: string; icon: string }[]
                 ).map((tab) => (
@@ -256,6 +262,8 @@ export default function RedactionPage() {
 
               {publishMode === 'about' ? (
                 <AboutEditor />
+              ) : publishMode === 'standards' ? (
+                <StandardsEditor />
               ) : publishMode === 'site' ? (
                 <SiteIdentityEditor />
               ) : publishMode === 'donate' ? (
