@@ -27,8 +27,8 @@ export default function Footer() {
   const newsColumn: FooterColumn = {
     title: t('footer.shareNews'),
     links: [
-      { label: t('footer.shareStory') },
-      { label: t('footer.submitArticle') },
+      { label: t('footer.shareStory'), to: '/partager-nouvelle' },
+      { label: t('footer.submitArticle'), to: '/soumettre-article' },
       { label: t('footer.editorialStandards'), to: '/normes-journalistiques' },
     ],
   };
@@ -36,9 +36,9 @@ export default function Footer() {
   const servicesColumn: FooterColumn = {
     title: t('footer.services'),
     links: [
-      { label: t('nav.about') },
-      { label: t('nav.products') },
-      { label: t('nav.partners') },
+      { label: t('nav.about'), to: '/a-propos' },
+      { label: t('nav.products'), to: '/nos-produits' },
+      { label: t('nav.partners'), to: '/partenaires' },
       { label: t('footer.careers') },
       { label: t('footer.advertising') },
     ],

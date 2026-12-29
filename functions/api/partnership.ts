@@ -1,24 +1,10 @@
 import { isSameOriginRequest } from '../_auth';
 import { hasEmailConfig, sendEmail, type EmailEnv } from '../_email';
+import { consumeLimit, rateLimitIpKey, RATE_WINDOW_SECONDS } from '../_rateLimit';
 import type { D1Database, PagesFunction } from '../_types';
 
 interface Env extends EmailEnv {
   DB: D1Database;
-}
-
-const WINDOW_SECONDS = 15 * 60;
-
-async function consumeLimit(db: D1Database, key: string, limit: number, now: number): Promise<boolean> {
-  const { results } = await db.prepare(
-    `INSERT INTO partnership_rate_limits (key, window_started_at, attempts)
-     VALUES (?, ?, 1)
-     ON CONFLICT(key) DO UPDATE SET
-       window_started_at = CASE WHEN window_started_at <= ? THEN excluded.window_started_at ELSE window_started_at END,
-       attempts = CASE WHEN window_started_at <= ? THEN 1 ELSE attempts + 1 END
-     WHERE window_started_at <= ? OR attempts < ?
-     RETURNING attempts`,
-  ).bind(key, now, now - WINDOW_SECONDS, now - WINDOW_SECONDS, now - WINDOW_SECONDS, limit).all();
-  return results.length === 1;
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -69,9 +55,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
     const now = Math.floor(Date.now() / 1000);
     await env.DB.prepare('DELETE FROM partnership_rate_limits WHERE window_started_at <= ?')
-      .bind(now - WINDOW_SECONDS).run();
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
-    const ipKey = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      .bind(now - RATE_WINDOW_SECONDS).run();
+    const ipKey = await rateLimitIpKey(ip);
     if (!(await consumeLimit(env.DB, `ip:${ipKey}`, 5, now)) ||
         !(await consumeLimit(env.DB, 'global', 100, now))) {
       return Response.json({ error: 'Trop de demandes. Réessayez plus tard.' }, { status: 429 });

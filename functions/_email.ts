@@ -19,7 +19,12 @@ export function hasEmailConfig(env: EmailEnv): boolean {
 
 export async function sendEmail(
   env: EmailEnv,
-  message: { subject: string; text: string; replyTo?: string },
+  message: {
+    subject: string;
+    text: string;
+    replyTo?: string;
+    attachments?: Array<{ content: string; filename: string; type: string; disposition: 'attachment' }>;
+  },
 ): Promise<void> {
   const response = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/email/sending/send`,
@@ -35,6 +40,7 @@ export async function sendEmail(
         subject: message.subject,
         text: message.text,
         ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+        ...(message.attachments ? { attachments: message.attachments } : {}),
       }),
     },
   );
@@ -48,7 +54,11 @@ export async function sendEmail(
 
   const payload = isRecord(result) ? result : null;
   const sendResult = payload && isRecord(payload.result) ? payload.result : null;
-  if (!response.ok || payload?.success !== true || typeof sendResult?.message_id !== 'string') {
+  const rejected = sendResult && (
+    (Array.isArray(sendResult.permanent_bounces) && sendResult.permanent_bounces.length > 0) ||
+    (Array.isArray(sendResult.suppressed_recipients) && sendResult.suppressed_recipients.length > 0)
+  );
+  if (!response.ok || payload?.success !== true || typeof sendResult?.message_id !== 'string' || rejected) {
     const providerErrors = Array.isArray(payload?.errors) ? payload.errors : [];
     const providerMessage = providerErrors
       .map((error) => (isRecord(error) && typeof error.message === 'string' ? error.message : ''))

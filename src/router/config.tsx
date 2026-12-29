@@ -8,6 +8,8 @@ import VideosPage from "../pages/videos/page";
 import ReportagesPage from "../pages/reportages/page";
 import AboutPage from "../pages/a-propos/page";
 import EditorialStandardsPage from "../pages/normes-journalistiques/page";
+import SubmitArticlePage from "../pages/soumettre-article/page";
+import ShareStoryPage from "../pages/partager-nouvelle/page";
 import TeamPage from "../pages/equipe/page";
 import AccountPage from "../pages/compte/page";
 import ProductsPage from "../pages/nos-produits/page";
@@ -78,6 +80,14 @@ const routes: RouteObject[] = [
   {
     path: "/a-propos",
     element: <AboutPage />,
+  },
+  {
+    path: "/soumettre-article",
+    element: <SubmitArticlePage />,
+  },
+  {
+    path: "/partager-nouvelle",
+    element: <ShareStoryPage />,
   },
   {
     path: "/normes-journalistiques",
