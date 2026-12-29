@@ -53,7 +53,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-y-8 divide-y divide-foreground-800/80 dark:divide-background-300 sm:grid-cols-3 sm:gap-y-0 sm:divide-x sm:divide-y-0">
           {columns.map((c) => (
             <div key={c.title} className="px-4 py-5 first:pt-0 last:pb-0 sm:px-5 sm:py-0 md:px-8">
-              <h4 className="text-left font-label text-base font-bold text-accent-500 sm:text-lg">
+              <h4 className="text-left font-label text-base font-bold text-[#f28c00] sm:text-lg">
                 {c.title}
               </h4>
               <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm text-background-50 sm:text-base dark:text-foreground-950">
