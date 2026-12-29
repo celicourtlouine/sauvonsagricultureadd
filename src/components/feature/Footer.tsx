@@ -28,7 +28,6 @@ export default function Footer() {
       { label: t('footer.shareStory') },
       { label: t('footer.submitArticle') },
       { label: t('footer.editorialStandards') },
-      { label: t('header.newsletter') },
     ],
   };
 
