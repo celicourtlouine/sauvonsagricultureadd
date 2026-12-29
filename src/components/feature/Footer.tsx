@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLocale } from '@/hooks/useLocale';
+import { EDITOR_PATH } from '@/lib/editorRoute';
 import { socialLinks } from '@/mocks/socialLinks';
 
 interface FooterLink {
@@ -15,45 +16,55 @@ interface FooterColumn {
 export default function Footer() {
   const { t } = useLocale();
 
-  const sectionsColumn: FooterColumn = {
-    title: t('footer.sections'),
+  const legalColumn: FooterColumn = {
+    title: t('footer.legal'),
     links: [
-      { label: t('nav.news'), to: '/actualites' },
-      { label: t('nav.interviews'), to: '/entretiens' },
-      { label: t('nav.explainers'), to: '/explicatifs' },
-      { label: t('nav.portraits'), to: '/portraits' },
+      { label: t('footer.terms'), to: '/contact' },
+      { label: t('footer.privacy'), to: '/contact' },
+      { label: t('footer.deleteAccount'), to: '/contact' },
     ],
   };
 
-  const mediaColumn: FooterColumn = {
-    title: t('footer.media'),
+  const newsColumn: FooterColumn = {
+    title: t('footer.shareNews'),
+    links: [
+      { label: t('footer.shareStory'), to: '/contact' },
+      { label: t('footer.submitArticle'), to: EDITOR_PATH },
+      { label: t('footer.editorialStandards'), to: '/contact' },
+      { label: t('header.newsletter'), to: '/compte' },
+    ],
+  };
+
+  const servicesColumn: FooterColumn = {
+    title: t('footer.services'),
     links: [
       { label: t('nav.about'), to: '/a-propos' },
-      { label: t('nav.partners'), to: '/partenaires' },
       { label: t('nav.products'), to: '/nos-produits' },
+      { label: t('nav.partners'), to: '/partenaires' },
+      { label: t('footer.careers'), to: '/contact' },
+      { label: t('footer.advertising'), to: '/contact' },
     ],
   };
 
-  const columns: FooterColumn[] = [sectionsColumn, mediaColumn];
+  const columns: FooterColumn[] = [legalColumn, newsColumn, servicesColumn];
 
   return (
     <footer className="relative bg-foreground-950 text-background-200 dark:bg-background-100 dark:text-foreground-600">
       <div className="h-[2px] w-full bg-accent-500" aria-hidden="true" />
 
       <div className="site-gutter px-4 md:px-8 pt-9 md:pt-10 pb-7">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-8 sm:gap-y-0 sm:divide-x divide-foreground-800/80 dark:divide-background-300">
+        <div className="grid grid-cols-1 gap-y-8 divide-y divide-foreground-800/80 dark:divide-background-300 sm:grid-cols-3 sm:gap-y-0 sm:divide-x sm:divide-y-0">
           {columns.map((c) => (
-            <div key={c.title} className="flex flex-col items-center text-center px-4 md:px-6">
-              <h4 className="font-label text-[11px] uppercase tracking-[0.22em] text-accent-500 font-bold">
+            <div key={c.title} className="px-4 py-5 first:pt-0 last:pb-0 sm:px-5 sm:py-0 md:px-8">
+              <h4 className="text-center font-label text-base font-bold text-accent-500 sm:text-lg">
                 {c.title}
               </h4>
-              <span className="mt-2.5 mb-3.5 h-[2px] w-7 rounded-full bg-accent-500" aria-hidden="true" />
-              <ul className="space-y-2 text-sm">
+              <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm sm:text-base">
                 {c.links.map((l) => (
                   <li key={l.label}>
                     <Link
                       to={l.to}
-                      className="inline-block text-background-300 dark:text-foreground-700 hover:text-accent-500 dark:hover:text-accent-500 transition-colors cursor-pointer whitespace-nowrap"
+                      className="text-primary-300 transition-colors hover:text-accent-400 dark:text-primary-700 dark:hover:text-accent-600"
                     >
                       {l.label}
                     </Link>
