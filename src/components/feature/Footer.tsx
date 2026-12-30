@@ -1,5 +1,5 @@
 import { useLocale } from '@/hooks/useLocale';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { socialLinks } from '@/mocks/socialLinks';
 
 interface FooterItem {
@@ -14,6 +14,7 @@ interface FooterColumn {
 
 export default function Footer() {
   const { t } = useLocale();
+  const { pathname, hash } = useLocation();
 
   const legalColumn: FooterColumn = {
     title: t('footer.legal'),
@@ -38,7 +39,7 @@ export default function Footer() {
     links: [
       { label: t('nav.about'), to: '/a-propos' },
       { label: t('nav.products'), to: '/nos-produits' },
-      { label: t('nav.partners'), to: '/partenaires' },
+      { label: t('nav.partners'), to: '/partenaires#liste-partenaires' },
       { label: t('footer.careers') },
       { label: t('footer.advertising') },
     ],
@@ -60,7 +61,24 @@ export default function Footer() {
               <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm text-background-50 sm:text-base dark:text-foreground-950">
                 {c.links.map((l) => (
                   <li key={l.label} className="cursor-default">
-                    {l.to ? <Link to={l.to} className="cursor-pointer hover:underline focus-visible:underline">{l.label}</Link> : l.label}
+                    {l.to ? (
+                      <Link
+                        to={l.to}
+                        onClick={(event) => {
+                          if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
+                            l.to === '/partenaires#liste-partenaires' && pathname === '/partenaires' && hash === '#liste-partenaires') {
+                            const list = document.getElementById('liste-partenaires');
+                            if (list) {
+                              event.preventDefault();
+                              list.scrollIntoView({ behavior: 'auto', block: 'start' });
+                            }
+                          }
+                        }}
+                        className="cursor-pointer hover:underline focus-visible:underline"
+                      >
+                        {l.label}
+                      </Link>
+                    ) : l.label}
                   </li>
                 ))}
               </ul>
