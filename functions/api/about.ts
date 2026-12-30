@@ -18,7 +18,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       page: pageResult.results?.[0] ?? null,
       blocks: blocksResult.results ?? [],
       sections: sectionsResult.results ?? [],
-    });
+    }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Échec de lecture du contenu À propos dans D1', error);
     return Response.json({ error: 'Impossible de charger le contenu du site.' }, { status: 500 });

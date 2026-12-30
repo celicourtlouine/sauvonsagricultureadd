@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/hooks/useLocale';
-import { aboutImageUrl, fetchAboutContent, groupBlocks } from '@/lib/about';
+import { aboutImageUrl, fetchAboutContent, groupBlocks, type AboutSnapshot } from '@/lib/about';
 import { aboutTeam } from '@/mocks/about';
 
 export interface AboutTeamMember {
@@ -11,13 +11,14 @@ export interface AboutTeamMember {
   image: string;
 }
 
-export function useAboutTeam() {
+export function useAboutTeam(snapshot?: AboutSnapshot | null) {
   const { lang } = useLocale();
   const [members, setMembers] = useState<AboutTeamMember[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
+    if (snapshot === null) return () => { active = false; };
 
     const pick = (fr?: string | null, en?: string | null) =>
       lang === 'en' && en && en.trim() ? en : fr ?? '';
@@ -33,7 +34,7 @@ export function useAboutTeam() {
 
     const load = async () => {
       try {
-        const { page, blocks, sections } = await fetchAboutContent();
+        const { page, blocks, sections } = snapshot ?? await fetchAboutContent();
         const teamBlocks = groupBlocks(page, blocks).team;
 
         if (teamBlocks.length === 0 && !sections.some((section) => section.section === 'team' && section.configured === 1)) {
@@ -65,7 +66,7 @@ export function useAboutTeam() {
     return () => {
       active = false;
     };
-  }, [lang]);
+  }, [lang, snapshot]);
 
   return { members, loading };
 }

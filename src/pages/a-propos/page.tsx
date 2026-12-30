@@ -7,6 +7,7 @@ import PageTitleBand from '@/components/feature/PageTitleBand';
 import { useAboutTeam } from '@/hooks/useAboutTeam';
 import { useLocale } from '@/hooks/useLocale';
 import { aboutValues } from '@/mocks/about';
+import { scheduleAboutRefresh } from '@/lib/aboutRefresh';
 import {
   aboutContactFallback,
   DEFAULT_ABOUT_HERO,
@@ -17,61 +18,73 @@ import {
   type AboutImageSection,
   type AboutSection,
   type AboutSectionKey,
+  type AboutSnapshot,
 } from '@/lib/about';
 
 export default function AboutPage() {
   const { t, lang } = useLocale();
   const [content, setContent] = useState<AboutContent | null>(null);
   const [sections, setSections] = useState<AboutSection[]>([]);
+  const [snapshot, setSnapshot] = useState<AboutSnapshot | null>(null);
+  const [refreshError, setRefreshError] = useState(false);
   const [heroImage, setHeroImage] = useState('');
   const [storyImage, setStoryImage] = useState('');
   const [sectionImages, setSectionImages] = useState<Record<AboutImageSection, string>>({
     work: '', values: '', funding: '',
   });
   const [donateOpen, setDonateOpen] = useState(false);
-  const { members: teamMembers } = useAboutTeam();
+  const { members: teamMembers } = useAboutTeam(snapshot);
 
   useEffect(() => {
     let active = true;
+    let loading = false;
+    let lastSnapshot = '';
 
     const load = async () => {
+      if (loading) return;
+      loading = true;
       try {
-        const { page, blocks, sections: savedSections } = await fetchAboutContent();
-        const grouped = groupBlocks(page, blocks);
+        const nextSnapshot = await fetchAboutContent();
+        const serialized = JSON.stringify(nextSnapshot);
         if (!active) return;
-        setContent(grouped);
-        setSections(savedSections);
+        if (serialized === lastSnapshot) {
+          setRefreshError(false);
+          return;
+        }
+        const { page, blocks, sections: savedSections } = nextSnapshot;
+        const grouped = groupBlocks(page, blocks);
         const images: Record<AboutImageSection, string> = { work: '', values: '', funding: '' };
         await Promise.all(savedSections.map(async (section) => {
           if (section.section === 'work' || section.section === 'values' || section.section === 'funding') {
             images[section.section] = await aboutImageUrl(section);
           }
         }));
-        if (active) setSectionImages(images);
-
-        if (page && (page.hero_path || page.hero_url)) {
-          const url = await aboutImageUrl({ image_path: page.hero_path, image_url: page.hero_url });
-          if (active && url) setHeroImage(url);
-        }
-
-        if (page && (page.story_image_path || page.story_image_url)) {
-          const url = await aboutImageUrl({
-            image_path: page.story_image_path,
-            image_url: page.story_image_url,
-          });
-          if (active && url) setStoryImage(url);
-        }
+        const [hero, story] = await Promise.all([
+          page ? aboutImageUrl({ image_path: page.hero_path, image_url: page.hero_url }) : '',
+          page ? aboutImageUrl({ image_path: page.story_image_path, image_url: page.story_image_url }) : '',
+        ]);
+        if (!active) return;
+        lastSnapshot = serialized;
+        setContent(grouped);
+        setSections(savedSections);
+        setSectionImages(images);
+        setHeroImage(hero);
+        setStoryImage(story);
+        setSnapshot(nextSnapshot);
+        setRefreshError(false);
       } catch (error) {
-        console.error('Impossible de charger la page À propos.', error);
-        if (active) {
-          setContent({ page: null, stats: [], timeline: [], values: [], team: [], mission: [], funding: [] });
-        }
+        console.error('Impossible de vérifier les mises à jour de la page À propos.', error);
+        if (active) setRefreshError(true);
+      } finally {
+        loading = false;
       }
     };
 
     void load();
+    const stopRefresh = scheduleAboutRefresh(() => void load());
     return () => {
       active = false;
+      stopRefresh();
     };
   }, []);
 
@@ -283,7 +296,12 @@ export default function AboutPage() {
 
         <div className="site-gutter w-full px-4 pb-16 pt-8 md:px-8 md:pb-20 md:pt-10">
           <div className="mx-auto w-full max-w-4xl">
-            <article className="min-w-0">
+            {refreshError && (
+              <p role="alert" className="mb-6 border-l-2 border-accent-600 px-3 py-2 text-sm text-accent-800">
+                {t('aboutPage.refreshError')}
+              </p>
+            )}
+            {(!refreshError || snapshot) && <article className="min-w-0">
               {visible('identity') && <>
               <header>
                 <h2 className="text-left font-heading text-2xl font-bold leading-[1.2] tracking-[-0.01em] text-foreground-950 md:text-[2rem]">
@@ -574,7 +592,7 @@ export default function AboutPage() {
                   ))}
                 </ul>
               </section>
-            </article>
+            </article>}
           </div>
         </div>
       </main>

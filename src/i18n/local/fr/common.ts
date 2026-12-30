@@ -243,6 +243,7 @@ export default {
   'videosPage.library': 'Médiathèque',
 
   'aboutPage.kicker': 'Qui sommes-nous ?',
+  'aboutPage.refreshError': 'Impossible de vérifier les mises à jour. Le contenu affiché peut ne pas être à jour.',
   'aboutPage.sections': 'Rubriques',
   'aboutPage.navigation': 'Navigation',
   'aboutPage.jump': 'Sur cette page',

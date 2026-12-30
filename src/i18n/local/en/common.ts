@@ -242,6 +242,7 @@ export default {
   'videosPage.library': 'Video library',
 
   'aboutPage.kicker': 'Who we are',
+  'aboutPage.refreshError': 'Unable to check for updates. The displayed content may be out of date.',
   'aboutPage.sections': 'Sections',
   'aboutPage.navigation': 'Navigation',
   'aboutPage.jump': 'On this page',

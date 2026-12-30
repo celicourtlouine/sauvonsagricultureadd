@@ -77,6 +77,25 @@ const payload = (section, changes = {}) => ({
   ...changes,
 });
 
+test('returns the latest saved section and disables caching', async () => {
+  const { sqlite, db } = setup();
+  try {
+    const env = { DB: db };
+    const read = () => onRequestGet({ env, request: new Request('https://example.test/api/about') });
+    const initial = await read();
+    assert.equal(initial.headers.get('Cache-Control'), 'no-store');
+    assert.equal((await initial.json()).page.title_fr, 'Identité');
+    assert.equal((await onRequestPut({
+      request: request(payload('identity', { fields: { title_fr: 'Nouveau titre' } })), env,
+    })).status, 200);
+    const updated = await (await read()).json();
+    assert.equal(updated.page.title_fr, 'Nouveau titre');
+    assert.equal(updated.sections.find((section) => section.section === 'identity').configured, 1);
+  } finally {
+    sqlite.close();
+  }
+});
+
 test('section saves and removals preserve other sections and member images', async () => {
   const { sqlite, db } = setup();
   try {

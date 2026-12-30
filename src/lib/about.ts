@@ -295,12 +295,14 @@ export async function fetchAboutBlocks(): Promise<AboutBlock[]> {
   return blocks;
 }
 
-export async function fetchAboutContent(): Promise<{
+export interface AboutSnapshot {
   page: AboutPageRow | null;
   blocks: AboutBlock[];
   sections: AboutSection[];
-}> {
-  return requestApi<{ page: AboutPageRow | null; blocks: AboutBlock[]; sections: AboutSection[] }>('/api/about');
+}
+
+export async function fetchAboutContent(): Promise<AboutSnapshot> {
+  return requestApi<AboutSnapshot>('/api/about');
 }
 
 const cleanBlock = (draft: AboutBlockDraft) => ({
