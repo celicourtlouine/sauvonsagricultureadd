@@ -54,34 +54,36 @@ export default function Footer() {
       <div className="site-gutter px-4 md:px-8 pt-9 md:pt-10 pb-7">
         <div className="grid grid-cols-1 gap-y-8 divide-y divide-foreground-800/80 dark:divide-background-300 sm:grid-cols-3 sm:gap-y-0 sm:divide-x sm:divide-y-0">
           {columns.map((c) => (
-            <div key={c.title} className="px-4 py-5 first:pt-0 last:pb-0 sm:px-5 sm:py-0 md:px-8">
-              <h4 className="text-left font-label text-base font-bold text-[#f28c00] sm:text-lg">
-                {c.title}
-              </h4>
-              <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm text-background-50 sm:text-base dark:text-foreground-950">
-                {c.links.map((l) => (
-                  <li key={l.label} className="cursor-default">
-                    {l.to ? (
-                      <Link
-                        to={l.to}
-                        onClick={(event) => {
-                          if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
-                            l.to === '/partenaires#liste-partenaires' && pathname === '/partenaires' && hash === '#liste-partenaires') {
-                            const list = document.getElementById('liste-partenaires');
-                            if (list) {
-                              event.preventDefault();
-                              list.scrollIntoView({ behavior: 'auto', block: 'start' });
+            <div key={c.title} className="flex justify-center px-4 py-5 first:pt-0 last:pb-0 sm:px-5 sm:py-0 md:px-8">
+              <div className="w-fit max-w-full text-left">
+                <h4 className="font-label text-base font-bold text-[#f28c00] sm:text-lg">
+                  {c.title}
+                </h4>
+                <ul className="mt-5 list-outside list-disc space-y-1.5 pl-0 text-sm text-background-50 sm:text-base dark:text-foreground-950">
+                  {c.links.map((l) => (
+                    <li key={l.label} className="cursor-default">
+                      {l.to ? (
+                        <Link
+                          to={l.to}
+                          onClick={(event) => {
+                            if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
+                              l.to === '/partenaires#liste-partenaires' && pathname === '/partenaires' && hash === '#liste-partenaires') {
+                              const list = document.getElementById('liste-partenaires');
+                              if (list) {
+                                event.preventDefault();
+                                list.scrollIntoView({ behavior: 'auto', block: 'start' });
+                              }
                             }
-                          }
-                        }}
-                        className="cursor-pointer hover:underline focus-visible:underline"
-                      >
-                        {l.label}
-                      </Link>
-                    ) : l.label}
-                  </li>
-                ))}
-              </ul>
+                          }}
+                          className="cursor-pointer hover:underline focus-visible:underline"
+                        >
+                          {l.label}
+                        </Link>
+                      ) : l.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ))}
         </div>
