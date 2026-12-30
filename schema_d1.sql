@@ -253,7 +253,7 @@ CREATE TABLE IF NOT EXISTS products (
   discount_until TEXT,
   stock_quantity INTEGER,
   stock_reserved INTEGER DEFAULT 0,
-  type TEXT NOT NULL CHECK (type IN ('subscription', 'book', 'video', 'podcast', 'tool')),
+  type TEXT NOT NULL CHECK (type IN ('subscription', 'book', 'video', 'podcast', 'tool', 'other')),
   subscription_duration_months INTEGER,
   featured_image TEXT NOT NULL,
   gallery TEXT NOT NULL DEFAULT '[]',
@@ -614,7 +614,8 @@ INSERT OR IGNORE INTO product_categories (id, slug, name_fr, name_en, sort_order
   ('cat-book', 'livres', 'Livres', 'Books', 2),
   ('cat-vid', 'videos', 'Vidéos', 'Videos', 3),
   ('cat-pod', 'podcasts', 'Podcasts', 'Podcasts', 4),
-  ('cat-tool', 'outils', 'Outils', 'Tools', 5);
+  ('cat-tool', 'outils', 'Outils', 'Tools', 5),
+  ('cat-general', 'catalogue-general', 'Autres produits', 'Other products', 6);
 
 INSERT OR IGNORE INTO products (
   id, slug, name_fr, name_en, description_fr, description_en,

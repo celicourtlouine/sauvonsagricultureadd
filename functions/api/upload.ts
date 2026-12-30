@@ -26,6 +26,8 @@ const ALLOWED_FOLDERS = new Set([
   'about/funding',
   'about/work',
   'about/values',
+  'partners/logos',
+  'products/images',
 ]);
 
 const errorResponse = (error: string, status: number): Response =>
@@ -35,7 +37,7 @@ const mediaUrl = (env: Env, key: string): string =>
   `${(env.PUBLIC_MEDIA_URL || 'https://media.sauvagri.com').replace(/\/$/, '')}/${key}`;
 
 const isAllowedR2Key = (key: string): boolean =>
-  /^r2:(articles\/covers|articles\/gallery|about\/header|about\/team|about\/donate|about\/funding|about\/work|about\/values)\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(
+  /^r2:(articles\/covers|articles\/gallery|about\/header|about\/team|about\/donate|about\/funding|about\/work|about\/values|partners\/logos|products\/images)\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(
     key,
   );
 

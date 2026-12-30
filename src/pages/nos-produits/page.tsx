@@ -1,68 +1,58 @@
+import { useEffect, useState } from 'react';
 import Header from '@/components/feature/Header';
 import Footer from '@/components/feature/Footer';
 import PageTitleBand from '@/components/feature/PageTitleBand';
 import { useLocale } from '@/hooks/useLocale';
-
-function ProductEmptyCard() {
-  return (
-    <article className="flex flex-col overflow-hidden border border-background-200 bg-background-50">
-      <div
-        aria-hidden="true"
-        className="flex aspect-[16/9] w-full items-center justify-center border-b border-dashed border-foreground-950/12 bg-background-100"
-      >
-        <span className="flex h-6 w-6 items-center justify-center text-base text-foreground-950/15">
-          <i className="ri-image-line" />
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-4 md:p-5">
-        <div aria-hidden="true" className="flex flex-wrap items-center gap-1.5">
-          <span className="block h-2.5 w-16 rounded-sm bg-foreground-950/10" />
-          <span className="block h-2.5 w-12 rounded-sm bg-foreground-950/10" />
-        </div>
-        <div aria-hidden="true" className="mt-2.5 h-4 w-3/4 rounded-sm bg-foreground-950/12" />
-        <div aria-hidden="true" className="mt-3 space-y-2">
-          <span className="block h-2 w-full rounded-sm bg-foreground-950/10" />
-          <span className="block h-2 w-5/6 rounded-sm bg-foreground-950/10" />
-        </div>
-        <div aria-hidden="true" className="mt-3 space-y-2">
-          <span className="block h-2 w-4/5 rounded-sm bg-foreground-950/10" />
-          <span className="block h-2 w-2/3 rounded-sm bg-foreground-950/10" />
-          <span className="block h-2 w-3/4 rounded-sm bg-foreground-950/10" />
-        </div>
-        <div aria-hidden="true" className="mt-auto flex items-end justify-between gap-3 pt-4">
-          <div className="min-w-0 space-y-2">
-            <span className="block h-5 w-20 rounded-sm bg-foreground-950/12" />
-            <span className="block h-2 w-14 rounded-sm bg-foreground-950/10" />
-          </div>
-          <span className="h-8 w-24 rounded-full border border-dashed border-foreground-950/20" />
-        </div>
-      </div>
-    </article>
-  );
-}
+import { catalogImageUrl, fetchProducts, type Product } from '@/lib/catalog';
 
 export default function ProductsPage() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetchProducts().then((items) => {
+      if (active) { setProducts(items); setStatus('ready'); }
+    }).catch((error: unknown) => {
+      console.error('Impossible de charger les produits.', error);
+      if (active) setStatus('error');
+    });
+    return () => { active = false; };
+  }, [attempt]);
 
   return (
     <div className="min-h-screen bg-background-50 text-foreground-950">
       <Header />
-
       <main>
         <PageTitleBand label={t('productsPage.title')} />
-
         <section className="site-gutter px-4 pb-14 pt-8 md:px-8 md:pb-20 md:pt-10">
+          <p className="mb-5 text-sm text-foreground-700">{t('catalog.checkoutUnavailable')}</p>
+          {status === 'loading' && <p role="status">{t('catalog.loadingProducts')}</p>}
+          {status === 'error' && <div role="alert"><p>{t('catalog.productsError')}</p><button type="button" className="mt-2 underline" onClick={() => { setStatus('loading'); setAttempt((value) => value + 1); }}>{t('catalog.retry')}</button></div>}
+          {status === 'ready' && products.length === 0 && <p>{t('catalog.noProducts')}</p>}
           <div data-product-shop className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 md:gap-8">
-            <ProductEmptyCard />
-            <ProductEmptyCard />
-            <ProductEmptyCard />
-            <ProductEmptyCard />
-            <ProductEmptyCard />
-            <ProductEmptyCard />
+            {products.map((product) => {
+              const name = lang === 'en' ? product.name_en || product.name_fr : product.name_fr;
+              const description = lang === 'en' ? product.description_en || product.description_fr : product.description_fr;
+              const image = catalogImageUrl(product.featured_image);
+              const available = product.stock_quantity === null ? null : Math.max(0, product.stock_quantity - (product.stock_reserved ?? 0));
+              return (
+                <article key={product.id} className="flex flex-col overflow-hidden border border-background-200 bg-background-50">
+                  {image && <img src={image} alt={name} className="aspect-[16/9] w-full object-cover" />}
+                  <div className="flex flex-1 flex-col p-4 md:p-5">
+                    <h2 className="font-heading text-lg font-bold">{name}</h2>
+                    <p className="mt-2 whitespace-pre-wrap text-sm text-foreground-700">{description}</p>
+                    <p className="mt-4 font-bold">{new Intl.NumberFormat(lang === 'fr' ? 'fr-HT' : 'en-US', { style: 'currency', currency: 'HTG' }).format(product.price_htg)}</p>
+                    {available !== null && <p className="mt-1 text-sm text-foreground-600">{available > 0 ? t('catalog.inStock') : t('catalog.outOfStock')}</p>}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
       </main>
-
       <Footer />
     </div>
   );
