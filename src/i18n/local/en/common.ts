@@ -130,6 +130,8 @@ export default {
   'reportagesPage.read': 'View the essay',
   'reportagesPage.count': 'photo essays',
   'article.gallery': 'Photo gallery',
+  'article.publishedOn': 'Published {{date}}',
+  'article.updatedOn': 'Updated {{date}}',
   'section.videos.title': 'Videos',
   'section.videos.kicker': 'Reports & documentaries',
   'section.videos.close': 'Close',

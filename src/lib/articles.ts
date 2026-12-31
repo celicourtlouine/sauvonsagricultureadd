@@ -134,6 +134,40 @@ const formatDate = (iso: string, lang: 'fr' | 'en'): string => {
   }).format(date);
 };
 
+// D1's datetime('now') values are UTC but carry no time zone marker.
+const parseTimestamp = (value: string): Date =>
+  new Date(/^\d{4}-\d{2}-\d{2} [\d:.]+$/.test(value) ? `${value.replace(' ', 'T')}Z` : value);
+
+/** Date and time in Haiti, e.g. "27 décembre à 15 h 28"; the year is shown only for past years. */
+const formatTimestamp = (date: Date, lang: 'fr' | 'en'): string => {
+  const timeZone = 'America/Port-au-Prince';
+  const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone });
+  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-US', {
+    day: 'numeric',
+    month: 'long',
+    year: year.format(date) === year.format(new Date()) ? undefined : 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+  }).format(date);
+};
+
+export const articleTimestamps = (
+  publishedAt: string,
+  updatedAt: string | null | undefined,
+  lang: 'fr' | 'en',
+): { published: string; updated: string } => {
+  const published = parseTimestamp(publishedAt);
+  if (Number.isNaN(published.getTime())) return { published: '', updated: '' };
+  const updated = updatedAt ? parseTimestamp(updatedAt) : null;
+  // Saving within a minute of publication is not reported as an update.
+  const wasUpdated = updated !== null && updated.getTime() - published.getTime() >= 60_000;
+  return {
+    published: formatTimestamp(published, lang),
+    updated: wasUpdated ? formatTimestamp(updated, lang) : '',
+  };
+};
+
 const FALLBACK_IMAGE = platformImage(
   'query=Haitian%20agricultural%20landscape%20with%20terraced%20fields%20and%20farmers%20working%20at%20sunrise%2C%20documentary%20photojournalism%2C%20warm%20earthy%20tones%2C%20wide%20editorial%20composition&width=1600&height=1000&seq=article-fallback-2026&orientation=landscape',
 );
@@ -169,6 +203,8 @@ export const toSectionArticle = (
     author: row.author,
     date: { fr: formatDate(publishedIso, 'fr'), en: formatDate(publishedIso, 'en') },
     readTime: row.read_time,
+    publishedAt: publishedIso,
+    updatedAt: row.updated_at,
     image,
     body: { fr: splitParagraphs(row.body_fr), en: splitParagraphs(bodyEn) },
     gallery,

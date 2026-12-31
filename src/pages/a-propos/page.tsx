@@ -437,7 +437,7 @@ export default function AboutPage() {
               </section>
               )}
               {sectionImages.work && (
-                <img src={sectionImages.work} alt={view.mission.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
+                <img loading="lazy" decoding="async" src={sectionImages.work} alt={view.mission.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
               )}
               </>}
 
@@ -460,7 +460,7 @@ export default function AboutPage() {
                   ))}
                 </div>}
                 {sectionImages.values && (
-                  <img src={sectionImages.values} alt={view.values.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
+                  <img loading="lazy" decoding="async" src={sectionImages.values} alt={view.values.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
                 )}
               </section>
               )}
@@ -492,7 +492,7 @@ export default function AboutPage() {
                   </p>
                 )}
                 {sectionImages.funding && (
-                  <img src={sectionImages.funding} alt={view.funding.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
+                  <img loading="lazy" decoding="async" src={sectionImages.funding} alt={view.funding.heading} className="mt-[0.5lh] w-full object-cover text-[15px] leading-[1.9]" />
                 )}
 
                 <div className="mt-6">
@@ -539,6 +539,8 @@ export default function AboutPage() {
                             src={member.image}
                             alt={member.name}
                             title={member.name}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="h-full w-full object-contain object-center"
                           />

@@ -30,6 +30,8 @@ export default function SectionGridCard({
           src={image}
           alt={title}
           title={title}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-700 ease-out"
         />
       </div>

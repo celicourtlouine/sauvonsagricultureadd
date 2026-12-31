@@ -34,7 +34,7 @@ export default function Newsletter() {
 
   return (
     <section id="newsletter" className="relative pt-8 md:pt-10 pb-12 md:pb-16 overflow-hidden">
-      <img src={platformImage('query=Wide%20view%20of%20lush%20green%20Haitian%20countryside%20with%20farmland%20and%20palm%20trees%20at%20sunrise%2C%20soft%20golden%20haze%2C%20cinematic%20landscape%20photography%2C%20calm%20atmosphere&width=1920&height=800&seq=sla-nl-bg&orientation=landscape')} alt="Campagne haïtienne" className="absolute inset-0 w-full h-full object-cover object-top" />
+      <img src={platformImage('query=Wide%20view%20of%20lush%20green%20Haitian%20countryside%20with%20farmland%20and%20palm%20trees%20at%20sunrise%2C%20soft%20golden%20haze%2C%20cinematic%20landscape%20photography%2C%20calm%20atmosphere&width=1920&height=800&seq=sla-nl-bg&orientation=landscape')} alt="Campagne haïtienne" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-top" />
       <div className="absolute inset-0 bg-primary-900/80 dark:bg-foreground-50/85" />
       <div className="relative px-4 md:px-8 flex flex-col lg:flex-row items-center justify-between gap-8">
         <div className="max-w-xl text-background-50 dark:text-background-950">

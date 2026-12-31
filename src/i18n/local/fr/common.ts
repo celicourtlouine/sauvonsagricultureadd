@@ -130,6 +130,8 @@ export default {
   'reportagesPage.read': 'Voir le reportage',
   'reportagesPage.count': 'reportages',
   'article.gallery': 'Galerie photo',
+  'article.publishedOn': 'Publié le {{date}}',
+  'article.updatedOn': 'Mis à jour le {{date}}',
   'section.videos.title': 'Vidéos',
   'section.videos.kicker': 'Reportages & documentaires',
   'section.videos.close': 'Fermer',

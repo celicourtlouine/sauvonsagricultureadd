@@ -90,6 +90,8 @@ export default function SelectionRedaction({ articles, loading }: Props) {
                           src={item.image}
                           alt={tr(item.title)}
                           title={tr(item.title)}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>

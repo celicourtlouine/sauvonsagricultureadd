@@ -39,7 +39,7 @@ export default function PartnersPage() {
               const image = catalogImageUrl(partner.logo_url);
               return (
                 <article key={partner.id} className="flex flex-col items-center gap-3 border border-background-200 bg-background-50 px-5 py-6 text-center">
-                  {image && <img src={image} alt={name} className="h-28 w-full object-contain" />}
+                  {image && <img loading="lazy" decoding="async" src={image} alt={name} className="h-28 w-full object-contain" />}
                   <h2 className="font-heading text-lg font-bold">{name}</h2>
                   {description && <p className="whitespace-pre-wrap text-sm text-foreground-700">{description}</p>}
                   {partner.website && /^https?:\/\//i.test(partner.website) && <a href={partner.website} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-primary-700 underline">{t('catalog.visitPartner')}</a>}

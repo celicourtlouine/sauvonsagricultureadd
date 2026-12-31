@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 const vite = await createServer({
   configFile: false,
+  resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },
   optimizeDeps: { noDiscovery: true, include: [] },
   server: { middlewareMode: true, hmr: false },
   appType: 'custom',
@@ -150,24 +152,37 @@ test('editing a published article preserves its original publication date', asyn
       INSERT INTO articles (id, slug, section, title_fr, status, published_at, author_id)
         VALUES ('published', 'published', 'opinions', 'Publié', 'published', '2025-01-01T10:00:00.000Z', 'editor');
     `);
-    const request = new Request('https://example.test/api/articles/published', {
-      method: 'PUT',
-      headers: {
-        Origin: 'https://example.test',
-        Cookie: `sla_session=${'a'.repeat(64)}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        slug: 'published', section: 'opinions', title_fr: 'Modifié', excerpt_fr: 'Résumé',
-        body_fr: 'Texte', author: 'Editor', read_time: '2 min', status: 'published', gallery: [],
-      }),
-    });
-    const response = await onRequestPut({ request, env: f.env });
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).data.published_at, '2025-01-01T10:00:00.000Z');
+    for (const status of ['published', 'draft', 'published']) {
+      const request = new Request('https://example.test/api/articles/published', {
+        method: 'PUT',
+        headers: {
+          Origin: 'https://example.test',
+          Cookie: `sla_session=${'a'.repeat(64)}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          slug: 'published', section: 'opinions', title_fr: 'Modifié', excerpt_fr: 'Résumé',
+          body_fr: 'Texte', author: 'Editor', read_time: '2 min', status, gallery: [],
+        }),
+      });
+      const response = await onRequestPut({ request, env: f.env });
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.equal(data.published_at, '2025-01-01T10:00:00.000Z');
+      assert.ok(data.updated_at > data.published_at);
+    }
   } finally {
     f.db.close();
   }
+});
+
+test('the update date is shown in Haiti time only for articles changed after publication', async () => {
+  const { articleTimestamps } = await vite.ssrLoadModule('/src/lib/articles.ts');
+  assert.deepEqual(articleTimestamps('2020-12-27T20:28:00.000Z', '2020-12-28T01:04:00.000Z', 'fr'), {
+    published: '27 décembre 2020 à 15 h 28',
+    updated: '27 décembre 2020 à 20 h 04',
+  });
+  assert.equal(articleTimestamps('2020-12-27T20:28:00.000Z', '2020-12-27 20:28:00', 'fr').updated, '');
 });
 
 test('deleting an article removes its comments and frees its slug without affecting other articles', async () => {

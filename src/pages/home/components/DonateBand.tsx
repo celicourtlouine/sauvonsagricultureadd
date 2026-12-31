@@ -115,6 +115,8 @@ export default function DonateBand() {
               src={slide.src}
               alt={caption}
               title={`${caption} - soutenir la mission`}
+              loading="lazy"
+              decoding="async"
               className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-[2000ms] ease-out ${
                 index === active ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.06]'
               }`}

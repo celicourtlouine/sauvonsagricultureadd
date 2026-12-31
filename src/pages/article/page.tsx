@@ -8,7 +8,7 @@ import BackToTopButton from '@/components/feature/BackToTopButton';
 import ArticleShare from '@/components/feature/ArticleShare';
 import { useLocale } from '@/hooks/useLocale';
 import NotFound from '@/pages/NotFound';
-import { fetchPublishedArticleBySlug, fetchPublishedArticles, recordArticleView, type ArticleSection } from '@/lib/articles';
+import { articleTimestamps, fetchPublishedArticleBySlug, fetchPublishedArticles, recordArticleView, type ArticleSection } from '@/lib/articles';
 import { ArticleBody, usedGalleryIndexes } from '@/lib/richText';
 import type { SectionArticle } from '@/types/section';
 
@@ -111,6 +111,7 @@ export default function ArticlePage() {
     .map((photo, index) => ({ photo, number: index + 1 }))
     .filter((entry) => !inlinePhotos.has(entry.number));
   const sectionPath = `/${articleMeta.key}`;
+  const timestamps = articleTimestamps(article.publishedAt ?? '', article.updatedAt, lang);
 
   return (
     <div className="min-h-screen bg-background-50 text-foreground-950">
@@ -126,16 +127,28 @@ export default function ArticlePage() {
             <p className="mt-4 md:mt-5 text-base md:text-lg leading-relaxed text-foreground-600 max-w-3xl mx-auto">
               {tr(article.excerpt)}
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-label text-[10px] uppercase tracking-[0.16em] text-foreground-500">
-              <span className="font-bold text-foreground-900 normal-case tracking-normal text-xs">
-                {t('section.hero.by')} {article.author}
+            <div className="mx-auto mt-6 flex w-fit max-w-full items-center gap-3 text-left">
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-end justify-center overflow-hidden rounded-full bg-foreground-400 text-background-50">
+                <i className="ri-user-fill text-[36px] leading-[0.9]" />
               </span>
-              <span aria-hidden="true" className="w-1 h-1 bg-foreground-300 rounded-full" />
-              <span className="whitespace-nowrap">{tr(article.date)}</span>
-              <span aria-hidden="true" className="w-1 h-1 bg-foreground-300 rounded-full" />
-              <span className="flex items-center gap-1 whitespace-nowrap">
-                <i className="ri-time-line" /> {article.readTime}
-              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-foreground-900">
+                  <span className="border-b border-foreground-400">{article.author}</span>
+                </p>
+                <p className="mt-1.5 flex flex-col gap-y-1 text-xs text-foreground-600 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2.5">
+                  <span>{timestamps.published ? t('article.publishedOn', { date: timestamps.published }) : tr(article.date)}</span>
+                  {timestamps.updated && (
+                    <>
+                      <span aria-hidden="true" className="hidden sm:inline">|</span>
+                      <span>{t('article.updatedOn', { date: timestamps.updated })}</span>
+                    </>
+                  )}
+                  <span aria-hidden="true" className="hidden sm:inline">|</span>
+                  <span className="flex items-center gap-1 whitespace-nowrap">
+                    <i className="ri-time-line" aria-hidden="true" /> {article.readTime}
+                  </span>
+                </p>
+              </div>
             </div>
           </header>
 
@@ -180,6 +193,8 @@ export default function ArticlePage() {
                           src={photo.src}
                           alt={photo.caption[lang] || tr(article.title)}
                           title={photo.caption[lang] || tr(article.title)}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-top"
                         />
                       </div>

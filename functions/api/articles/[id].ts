@@ -178,11 +178,12 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
         article.status,
         JSON.stringify(article.gallery),
         now,
-        article.status === 'published'
-          ? existing.status === 'published' && typeof existing.published_at === 'string'
-            ? existing.published_at
-            : now
-          : null,
+        // The first publication date is permanent, even if the article returns to draft.
+        typeof existing.published_at === 'string'
+          ? existing.published_at
+          : existing.status === 'published'
+            ? existing.created_at
+            : article.status === 'published' ? now : null,
         id,
       )
       .run();

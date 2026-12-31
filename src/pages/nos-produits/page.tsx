@@ -40,7 +40,7 @@ export default function ProductsPage() {
               const available = product.stock_quantity === null ? null : Math.max(0, product.stock_quantity - (product.stock_reserved ?? 0));
               return (
                 <article key={product.id} className="flex flex-col overflow-hidden border border-background-200 bg-background-50">
-                  {image && <img src={image} alt={name} className="aspect-[16/9] w-full object-cover" />}
+                  {image && <img loading="lazy" decoding="async" src={image} alt={name} className="aspect-[16/9] w-full object-cover" />}
                   <div className="flex flex-1 flex-col p-4 md:p-5">
                     <h2 className="font-heading text-lg font-bold">{name}</h2>
                     <p className="mt-2 whitespace-pre-wrap text-sm text-foreground-700">{description}</p>

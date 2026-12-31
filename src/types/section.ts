@@ -20,6 +20,8 @@ export type SectionArticle = {
   author: string;
   date: BilingualText;
   readTime: string;
+  publishedAt?: string;
+  updatedAt?: string;
   image: string;
   body: { fr: string[]; en: string[] };
   gallery: GalleryPhoto[];

@@ -55,6 +55,8 @@ export default function TeamPage() {
                           src={member.image}
                           alt={member.name}
                           title={member.name}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="h-full w-full object-contain object-center"
                         />

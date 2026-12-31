@@ -1,24 +1,27 @@
+import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
 import { Navigate } from "react-router-dom";
-import NotFound from "../pages/NotFound";
 import Home from "../pages/home/page";
 import ArticlePage from "../pages/article/page";
-import OpinionsPage from "../pages/opinions/page";
-import VideosPage from "../pages/videos/page";
-import ReportagesPage from "../pages/reportages/page";
-import AboutPage from "../pages/a-propos/page";
-import EditorialStandardsPage from "../pages/normes-journalistiques/page";
-import SubmitArticlePage from "../pages/soumettre-article/page";
-import ShareStoryPage from "../pages/partager-nouvelle/page";
-import TeamPage from "../pages/equipe/page";
-import AccountPage from "../pages/compte/page";
-import ProductsPage from "../pages/nos-produits/page";
-import PartnersPage from "../pages/partenaires/page";
-import ContactPage from "../pages/contact/page";
-import RedactionPage from "../pages/redaction/page";
-import SearchPage from "../pages/recherche/page";
-import SectionPage from "../pages/section/SectionPage";
+import NotFound from "../pages/NotFound";
 import { EDITOR_PATH, LEGACY_EDITOR_PATH } from "@/lib/editorRoute";
+
+// Home, articles and 404 ship in the initial bundle; other pages load on demand.
+const OpinionsPage = lazy(() => import("../pages/opinions/page"));
+const VideosPage = lazy(() => import("../pages/videos/page"));
+const ReportagesPage = lazy(() => import("../pages/reportages/page"));
+const AboutPage = lazy(() => import("../pages/a-propos/page"));
+const EditorialStandardsPage = lazy(() => import("../pages/normes-journalistiques/page"));
+const SubmitArticlePage = lazy(() => import("../pages/soumettre-article/page"));
+const ShareStoryPage = lazy(() => import("../pages/partager-nouvelle/page"));
+const TeamPage = lazy(() => import("../pages/equipe/page"));
+const AccountPage = lazy(() => import("../pages/compte/page"));
+const ProductsPage = lazy(() => import("../pages/nos-produits/page"));
+const PartnersPage = lazy(() => import("../pages/partenaires/page"));
+const ContactPage = lazy(() => import("../pages/contact/page"));
+const RedactionPage = lazy(() => import("../pages/redaction/page"));
+const SearchPage = lazy(() => import("../pages/recherche/page"));
+const SectionPage = lazy(() => import("../pages/section/SectionPage"));
 
 const routes: RouteObject[] = [
   {
